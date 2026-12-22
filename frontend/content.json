@@ -11,16 +11,77 @@
     "photo": ""
   },
   "projects": [
-    {"name":"ShopSphere","category":"E-commerce","description":"A full-stack shopping application with authentication, product discovery, wishlist, shopping bag, orders and customer reviews.","stack":"JavaScript, Node.js, Express, MongoDB","demo":"https://shopsphere-navy-five.vercel.app/","repository":"","image":""},
-    {"name":"ShareBite","category":"Community platform","description":"A food-sharing platform connecting donors and requesters, with listings, request management and user dashboards.","stack":"HTML, CSS, JavaScript, Express, MongoDB","demo":"","repository":"","image":""}
+    {
+      "name": "ShopSphere",
+      "category": "E-commerce",
+      "description": "A full-stack shopping application with authentication, product discovery, wishlist, shopping bag, orders and customer reviews.",
+      "stack": "JavaScript, Node.js, Express, MongoDB",
+      "demo": "https://shopsphere-navy-five.vercel.app/",
+      "repository": "",
+      "image": "",
+      "overview": "An end-to-end e-commerce experience focused on product discovery, customer accounts and everyday shopping flows. It combines a responsive storefront with a backend that handles application data and user actions.",
+      "features": "Product browsing and search\nUser authentication and account management\nWishlist and shopping bag\nOrder management and product reviews",
+      "architecture": "A vanilla JavaScript frontend communicates with Node.js and Express APIs. MongoDB persists application records. The application uses separate frontend and server-side responsibilities for browsing, accounts and orders.",
+      "learning": "Working through authentication, connecting the interface to REST APIs, maintaining application state and developing a consistent experience across customer journeys."
+    },
+    {
+      "name": "ShareBite",
+      "category": "Community platform",
+      "description": "A food-sharing platform connecting donors and requesters, with listings, request management and user dashboards.",
+      "stack": "HTML, CSS, JavaScript, Express, MongoDB",
+      "demo": "",
+      "repository": "",
+      "image": "",
+      "overview": "A food-sharing platform connecting people who have surplus food with people who can use it. The project focuses on structured food listings, requests and a clear donor/requester workflow.",
+      "features": "Donor and requester accounts\nFood listings, categories and search\nFood requests and request management\nUser dashboards and activity statistics",
+      "architecture": "HTML, CSS and JavaScript pages connect to Express API routes. MongoDB stores users, food listings and requests, with JWT-based authentication protecting appropriate operations.",
+      "learning": "Designing related data models, building REST routes, handling authentication and creating a practical workflow that connects users through a shared platform."
+    }
   ],
   "skills": [
-    {"category":"Backend","items":"Node.js, Express.js, REST APIs, JWT"},
-    {"category":"Frontend","items":"HTML, CSS, JavaScript"},
-    {"category":"Databases","items":"MongoDB, MySQL"},
-    {"category":"Programming & tools","items":"Java, Git, GitHub"}
+    {
+      "category": "Backend",
+      "items": "Node.js, Express.js, REST APIs, JWT"
+    },
+    {
+      "category": "Frontend",
+      "items": "HTML, CSS, JavaScript"
+    },
+    {
+      "category": "Databases",
+      "items": "MongoDB, MySQL"
+    },
+    {
+      "category": "Programming & tools",
+      "items": "Java, Git, GitHub"
+    }
   ],
-  "education":[{"title":"B.Tech — Computer Science and Engineering","organization":"Undergraduate studies","period":"Third year","description":"Building a strong foundation in software development, algorithms and computer science."}],
-  "experience":[{"title":"Full Stack Development Internship","organization":"Genz Educatewing","period":"Completed","description":"Training and internship covering React, Spring Boot and MySQL."}],
-  "certifications":[{"title":"Full Stack Internship Completion","organization":"Genz Educatewing","url":""},{"title":"Full Stack Training Completion","organization":"Genz Educatewing","url":""}]
+  "education": [
+    {
+      "title": "B.Tech — Computer Science and Engineering",
+      "organization": "Undergraduate studies",
+      "period": "Third year",
+      "description": "Building a strong foundation in software development, algorithms and computer science."
+    }
+  ],
+  "experience": [
+    {
+      "title": "Full Stack Development Internship",
+      "organization": "Genz Educatewing",
+      "period": "Completed",
+      "description": "Training and internship covering React, Spring Boot and MySQL."
+    }
+  ],
+  "certifications": [
+    {
+      "title": "Full Stack Internship Completion",
+      "organization": "Genz Educatewing",
+      "url": ""
+    },
+    {
+      "title": "Full Stack Training Completion",
+      "organization": "Genz Educatewing",
+      "url": ""
+    }
+  ]
 }
