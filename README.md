@@ -27,7 +27,7 @@ Visit http://localhost:5000/ and http://localhost:5000/admin.html. Sign in using
 - Public projects, technology skills, education, experience, certificates, resume and contact.
 - Secure admin-only publishing with a 15-minute JWT access token and a rotating opaque refresh token. Only the refresh-token hash is stored in MongoDB; the token is in an HttpOnly, SameSite=Strict cookie.
 - Server-side content validation, rate limits, security headers and no hard-coded credentials.
-- Resume, photo, certificates and project images can be linked using HTTPS URLs. No public links or personal photos are invented.
+- Resume, photo, certificates and project images can be uploaded directly or linked using HTTPS URLs. No public links or personal photos are invented.
 - Admin content editor supports adding/removing entries, editing fields, publishing, and marking contact messages read.
 - The starter content reflects known projects and experience; verify wording and add confirmed links before making the portfolio live.
 
@@ -49,7 +49,12 @@ Visit http://localhost:5000/ and http://localhost:5000/admin.html. Sign in using
 
 This version serves the frontend and API from the same Express process. Deploy as one Node web service with a MongoDB Atlas connection; use HTTPS and NODE_ENV=production. Set TRUST_PROXY=1 only when exactly one trusted proxy is in front of the server. Set environment variables in your hosting dashboard, not GitHub. Use a dedicated database user with minimum required permissions.
 
-Next phases: verify live database integration and browser layouts, add direct media upload (Cloudinary or another storage service), optional SMTP notifications, visitor analytics, and production deployment. This starter intentionally does not simulate unavailable integrations.
+## Media, analytics and notifications
+
+- Upload JPG, PNG, WebP or PDF files from the admin editor or Media tab. Maximum 2 MB each, 20 MB total. Files are public immediately; only upload assets intended for public viewing. Remove a published link before deleting its referenced media.
+- The Analytics tab shows approximate anonymous page views (one per browser session per UTC day) plus message totals; it does not identify unique visitors.
+- Contact submissions are saved to MongoDB even if SMTP is not configured or delivery fails. Configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM, and NOTIFY_EMAIL for notifications with your verified sender. The inbox reports delivery state.
+- On Vercel, use the Express framework, root app.js and vercel.json. Configure MONGODB_URI and JWT_SECRET as sensitive variables, and ADMIN_EMAIL / ADMIN_PASSWORD before enabling admin access. Use a portfolio-only MongoDB user and a separate database. Public static content remains accessible when the database is unavailable; contact and admin features report unavailability.
 
 ## Project structure
 
