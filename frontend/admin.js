@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const fields={profile:['name','role','intro','about','location','github','linkedin','resume','photo'],projects:['name','category','description','stack','demo','repository','image'],skills:['category','items'],education:['title','organization','period','description'],experience:['title','organization','period','description'],certifications:['title','organization','url']};
-let token='',data=null,section='profile',dirty=false,pending=false;
+let token='',data=null,section='profile',dirty=false,pending=false,refreshing=null;
 const status=text=>$('status').textContent=text;
 function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}
 function label(key){return key.charAt(0).toUpperCase()+key.slice(1);}
@@ -11,16 +11,42 @@ async function request(path,options={},retry=true){
   let json;try{json=await r.json();}catch{throw Error('Server unavailable.');}
   if(!r.ok)throw Error(json.error||'Request failed.');return json;
 }
-async function refresh(){const result=await request('/api/auth/refresh',{method:'POST'});token=result.accessToken;}
+async function refresh(){if(!refreshing)refreshing=request('/api/auth/refresh',{method:'POST'}).then(result=>{token=result.accessToken;}).finally(()=>{refreshing=null;});return refreshing;}
+async function upload(file,retry=true){
+  if(file.size>2*1024*1024)throw Error('Choose a file up to 2 MB.');
+  if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type))throw Error('Choose JPG, PNG, WebP or PDF.');
+  const r=await fetch('/api/admin/media',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':file.type,'X-File-Name':encodeURIComponent(file.name)},body:file});
+  if(r.status===401&&retry){await refresh();return upload(file,false);}
+  const result=await r.json();if(!r.ok)throw Error(result.error||'Upload failed.');return result;
+}
 async function enter(){data=await request('/api/portfolio');$('login').hidden=true;$('dashboard').hidden=false;renderTabs();await render();}
-function renderTabs(){const container=$('tabs');container.replaceChildren();for(const key of [...Object.keys(fields),'messages']){const b=el('button',label(key),'button secondary');b.type='button';b.classList.toggle('active',key===section);b.setAttribute('aria-pressed',String(key===section));b.addEventListener('click',async()=>{section=key;renderTabs();await render();});container.append(b);}}
+function renderTabs(){const container=$('tabs');container.replaceChildren();for(const key of [...Object.keys(fields),'messages','analytics','media']){const b=el('button',label(key),'button secondary');b.type='button';b.classList.toggle('active',key===section);b.setAttribute('aria-pressed',String(key===section));b.addEventListener('click',async()=>{section=key;renderTabs();await render();});container.append(b);}}
 async function render(){
-  $('section-title').textContent=label(section);const root=$('editor');root.replaceChildren();$('add').hidden=section==='profile'||section==='messages';
+  $('section-title').textContent=label(section);const root=$('editor');root.replaceChildren();$('add').hidden=!fields[section]||section==='profile';
+  if(section==='analytics'){
+    try{const data=await request('/api/admin/analytics',{auth:true});if(section!=='analytics')return;
+      const cards=el('div','','skill-grid');
+      for(const [name,value] of [['Total page views',data.total],['Contact messages',data.messages],['Unread messages',data.unread]]){const c=el('article','','panel');c.append(el('p',name),el('h2',String(value)));cards.append(c);}
+      root.append(cards,el('h3','Last 30 days'));
+      const chart=el('div','','editor-record');const peak=Math.max(1,...data.days.map(d=>d.count));
+      for(let i=29;i>=0;i--){const date=new Date(Date.now()-i*86400000).toISOString().slice(0,10);const count=data.days.find(d=>d._id===date)?.count||0;const row=el('div','','analytics-row');const meter=el('meter');meter.min=0;meter.max=peak;meter.value=count;meter.setAttribute('aria-label',date+' page views');row.append(el('span',date),meter,el('span',String(count)));chart.append(row);}root.append(chart);
+      root.append(el('p','Counts are approximate page views, not unique people. No visitor identity is stored.','empty'));
+    }catch(e){status(e.message);}return;
+  }
+  if(section==='media'){
+    try{const list=await request('/api/admin/media',{auth:true});if(section!=='media')return;
+      root.append(el('p','Files are public immediately after uploading. Only upload content you want to share publicly.','empty'));
+      const picker=el('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,application/pdf';
+      picker.addEventListener('change',async()=>{if(!picker.files[0])return;try{await upload(picker.files[0]);status('Media uploaded.');await render();}catch(e){status(e.message);}});root.append(picker);
+      for(const item of list){const card=el('article','','editor-record');card.append(el('h3',item.name),el('p',Math.ceil(item.size/1024)+' KB'));const input=el('input');input.value='/api/media/'+item._id;input.readOnly=true;const a=el('a','Open file ↗','text-link');a.href=input.value;a.target='_blank';a.rel='noopener';const b=el('button','Delete unused file','button secondary danger');b.addEventListener('click',async()=>{if(!confirm('Permanently delete this unused file?'))return;try{await request('/api/admin/media/'+item._id,{auth:true,method:'DELETE'});await render();status('File deleted.');}catch(e){status(e.message);}});card.append(input,a,b);root.append(card);}
+    }catch(e){status(e.message);}return;
+  }
   if(section==='messages'){
-    try{const messages=await request('/api/admin/messages',{auth:true});if(section!=='messages')return;if(!messages.length)root.append(el('p','No messages yet.','empty'));for(const message of messages){const card=el('article','','editor-record');card.append(el('h3',message.name+(message.read?' · Read':' · New')),el('p',message.email),el('small',new Date(message.createdAt).toLocaleString()),el('p',message.message,'message-text'));if(!message.read){const button=el('button','Mark read','button secondary');button.addEventListener('click',async()=>{try{await request('/api/admin/messages/'+encodeURIComponent(message._id),{method:'PATCH',auth:true});await render();}catch(e){status(e.message);}});card.append(button);}root.append(card);}}catch(e){status(e.message);}return;
+    try{const messages=await request('/api/admin/messages',{auth:true});if(section!=='messages')return;if(!messages.length)root.append(el('p','No messages yet.','empty'));for(const message of messages){const card=el('article','','editor-record');card.append(el('h3',message.name+(message.read?' · Read':' · New')),el('p',message.email),el('small',new Date(message.createdAt).toLocaleString()),el('p',message.message,'message-text'),el('small','Email notification: '+(message.notification||'not-configured')));if(!message.read){const button=el('button','Mark read','button secondary');button.addEventListener('click',async()=>{try{await request('/api/admin/messages/'+encodeURIComponent(message._id),{method:'PATCH',auth:true});await render();}catch(e){status(e.message);}});card.append(button);}root.append(card);}}catch(e){status(e.message);}return;
   }
   const records=section==='profile'?[data.profile]:data[section];
-  records.forEach((record,index)=>{const card=el('div','','editor-record');if(section!=='profile')card.append(el('h3',record.name||record.title||record.category||'New item'));for(const field of fields[section]){const l=el('label',label(field));const input=el(['description','about','intro'].includes(field)?'textarea':'input');input.value=record[field]||'';input.addEventListener('input',()=>{record[field]=input.value;dirty=true;status('Unpublished changes.');});l.append(input);card.append(l);}if(section!=='profile'){const b=el('button','Remove item','button secondary danger');b.addEventListener('click',()=>{data[section].splice(index,1);dirty=true;status('Unpublished changes.');render();});card.append(b);}root.append(card);});
+  records.forEach((record,index)=>{const card=el('div','','editor-record');if(section!=='profile')card.append(el('h3',record.name||record.title||record.category||'New item'));for(const field of fields[section]){const l=el('label',label(field));const input=el(['description','about','intro'].includes(field)?'textarea':'input');input.value=record[field]||'';input.addEventListener('input',()=>{record[field]=input.value;dirty=true;status('Unpublished changes.');});l.append(input);card.append(l);
+      if(['photo','image','resume','url'].includes(field)){const file=el('input');file.type='file';file.accept=['photo','image'].includes(field)?'image/jpeg,image/png,image/webp':'application/pdf,image/jpeg,image/png,image/webp';const hint=el('label','Upload public file (max 2 MB)');hint.append(file);file.addEventListener('change',async()=>{if(!file.files[0])return;file.disabled=true;try{const item=await upload(file.files[0]);record[field]=item.url;input.value=item.url;dirty=true;status('File uploaded publicly. Publish changes to display it.');}catch(e){status(e.message);}finally{file.disabled=false;}});card.append(hint);}}if(section!=='profile'){const b=el('button','Remove item','button secondary danger');b.addEventListener('click',()=>{data[section].splice(index,1);dirty=true;status('Unpublished changes.');render();});card.append(b);}root.append(card);});
 }
 $('add').addEventListener('click',()=>{if(fields[section]&&section!=='profile'){data[section].push(Object.fromEntries(fields[section].map(key=>[key,''])));dirty=true;status('Unpublished changes.');render();}});
 $('login').addEventListener('submit',async event=>{event.preventDefault();if(pending)return;pending=true;const form=event.currentTarget;const button=form.querySelector('button');button.disabled=true;try{const result=await request('/api/auth/login',{method:'POST',body:Object.fromEntries(new FormData(form))});token=result.accessToken;form.reset();await enter();status('Signed in.');}catch(e){status(e.message);}finally{pending=false;button.disabled=false;}});
