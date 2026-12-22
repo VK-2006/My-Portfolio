@@ -1,0 +1,26 @@
+{
+  "profile": {
+    "name": "Venkata Kiran",
+    "role": "Full-stack developer in the making",
+    "intro": "I build thoughtful web experiences, from the interface you see to the APIs and databases behind it.",
+    "about": "I'm a third-year B.Tech Computer Science and Engineering student with a particular interest in backend development. I enjoy turning ideas into working applications, learning by building, and understanding how software works end to end.",
+    "location": "India",
+    "github": "https://github.com/VK-2006",
+    "linkedin": "",
+    "resume": "",
+    "photo": ""
+  },
+  "projects": [
+    {"name":"ShopSphere","category":"E-commerce","description":"A full-stack shopping application with authentication, product discovery, wishlist, shopping bag, orders and customer reviews.","stack":"JavaScript, Node.js, Express, MongoDB","demo":"https://shopsphere-navy-five.vercel.app/","repository":"","image":""},
+    {"name":"ShareBite","category":"Community platform","description":"A food-sharing platform connecting donors and requesters, with listings, request management and user dashboards.","stack":"HTML, CSS, JavaScript, Express, MongoDB","demo":"","repository":"","image":""}
+  ],
+  "skills": [
+    {"category":"Backend","items":"Node.js, Express.js, REST APIs, JWT"},
+    {"category":"Frontend","items":"HTML, CSS, JavaScript"},
+    {"category":"Databases","items":"MongoDB, MySQL"},
+    {"category":"Programming & tools","items":"Java, Git, GitHub"}
+  ],
+  "education":[{"title":"B.Tech — Computer Science and Engineering","organization":"Undergraduate studies","period":"Third year","description":"Building a strong foundation in software development, algorithms and computer science."}],
+  "experience":[{"title":"Full Stack Development Internship","organization":"Genz Educatewing","period":"Completed","description":"Training and internship covering React, Spring Boot and MySQL."}],
+  "certifications":[{"title":"Full Stack Internship Completion","organization":"Genz Educatewing","url":""},{"title":"Full Stack Training Completion","organization":"Genz Educatewing","url":""}]
+}
