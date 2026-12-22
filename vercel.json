@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "buildCommand": "npm test && node -e \"require('node:fs').cpSync('frontend','public',{recursive:true})\"",
+  "functions": {
+    "app.js": { "includeFiles": "frontend/**" }
+  }
+}
