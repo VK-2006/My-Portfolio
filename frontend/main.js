@@ -47,6 +47,7 @@ function renderProjects(){
     body.append(actions);article.append(art(item,portfolio.projects.indexOf(item)),body);return article;
   });
   setupCards($('projects'));
+  observeMotion($('projects'));
 }
 function renderFilters(){
   const categories=['All',...new Set(portfolio.projects.map(p=>p.category).filter(Boolean))];
@@ -64,6 +65,7 @@ function render(data){
   fill('skills',data.skills,(item)=>{const card=node('article','','skill interactive-card');const count=list(item.items).length;const header=node('div','','skill-heading');header.append(node('h3',item.category),node('span',String(count),'skill-count'));card.append(header);if(skillDescriptions[item.category])card.append(node('p',skillDescriptions[item.category],'skill-description'));card.append(chips(item.items));return card;});
   fill('education',data.education,timeline);fill('experience-list',data.experience,timeline);fill('certifications',data.certifications,timeline);
   setupCards(document);
+  observeMotion(document);
 }
 function setupCards(root){
   for(const card of root.querySelectorAll('.interactive-card:not([data-motion])')){
@@ -87,12 +89,50 @@ async function load(){
   const [live,seed]=await Promise.all([readContent('/api/portfolio'),readContent('content.json')]);const data=live||seed;
   if(data)render(enrich(data,seed));else $('projects').textContent='Portfolio content is temporarily unavailable.';
 }
-load();setupCards(document);
+setupCards(document);
 $('portrait').addEventListener('error',()=>{$('portrait').hidden=true;});
 $('contact-form').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;$('contact-status').textContent='Sending…';try{const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const d=await r.json();if(!r.ok)throw Error(d.error||'Unable to send.');$('contact-status').textContent=d.message;form.reset();}catch(error){$('contact-status').textContent=error instanceof SyntaxError?'Contact service is not connected yet.':error.message;}finally{button.disabled=false;}});
 let queued=false;function updateScroll(){queued=false;const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;$('progress').style.transform='scaleX('+(max>0?Math.max(0,Math.min(1,y/max)):0)+')';$('back-top').hidden=y<450;$('site-header').classList.toggle('scrolled',y>20);let current='home';for(const id of ['home','work','about','experience','contact'])if($(id).getBoundingClientRect().top<=150)current=id;for(const a of $('navigation').querySelectorAll('a')){if(a.hash==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}}
 function queueScroll(){if(!queued){queued=true;requestAnimationFrame(updateScroll);}}
 addEventListener('scroll',queueScroll,{passive:true});addEventListener('resize',queueScroll);updateScroll();
 $('back-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'}));
-if('IntersectionObserver'in window&&!reduced.matches){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('revealed');observer.unobserve(entry.target);}},{threshold:.08});for(const section of document.querySelectorAll('.section')){section.classList.add('section-motion');observer.observe(section);}}
+// The intro is a bounded, decorative entrance, never a network-blocking splash.
+const loader=$('page-loader');
+function dismissLoader(){loader?.remove();document.documentElement.classList.add('intro-finished');}
+loader?.addEventListener('animationend',event=>{if(event.target===loader)dismissLoader();});
+setTimeout(dismissLoader,1450);
+document.addEventListener('pointerdown',dismissLoader,{once:true,passive:true});
+document.addEventListener('keydown',dismissLoader,{once:true});
+if(reduced.matches)dismissLoader();
+
+const motionSelector='.tech-strip,.section-head,.section-intro,.project-controls,.project,.about-grid>.about,.skill,.engineering,.process-flow>div,.journey>div>h3,.timeline,.journey .empty,.contact>div,.contact>form,.footer';
+let motionObserver=null;
+function showMotion(el,instant=false){
+  motionObserver?.unobserve(el);
+  el.classList.remove('motion-pending');
+  if(!instant)el.classList.add('motion-visible');
+  else el.classList.remove('motion-visible');
+}
+function observeMotion(root){
+  if(reduced.matches||!motionObserver)return;
+  for(const el of root.querySelectorAll(motionSelector)){
+    if(el.dataset.scrollMotion)continue;
+    el.dataset.scrollMotion='true';
+    const index=Array.from(el.parentElement.children).indexOf(el);
+    el.style.setProperty('--motion-delay',Math.min(index%4,3)*85+'ms');
+    const alternate=el.matches('.project,.skill,.timeline,.contact>div,.contact>form');
+    el.dataset.motionDirection=alternate?(index%2?'right':'left'):'up';
+    // Elements already visible never disappear when content arrives or a filter changes.
+    if(el.getBoundingClientRect().top<innerHeight-12){showMotion(el);continue;}
+    el.classList.add('motion-pending');
+    motionObserver.observe(el);
+  }
+}
+if('IntersectionObserver'in window){
+  motionObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)showMotion(entry.target);},{threshold:0,rootMargin:'0px 0px 32px 0px'});
+  observeMotion(document);
+}
+document.addEventListener('focusin',event=>{for(let el=event.target;el&&el!==document.body;el=el.parentElement)if(el.classList.contains('motion-pending'))showMotion(el,true);});
+reduced.addEventListener('change',()=>{if(reduced.matches){dismissLoader();for(const el of document.querySelectorAll('.motion-pending,.motion-visible'))showMotion(el,true);}else observeMotion(document);});
+load();
 try{const today=new Date().toISOString().slice(0,10);if(sessionStorage.getItem('portfolio-visit')!==today){fetch('/api/visit',{method:'POST',keepalive:true}).then(r=>{if(r.ok)sessionStorage.setItem('portfolio-visit',today);}).catch(()=>{});}}catch{}
