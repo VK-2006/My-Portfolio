@@ -14,7 +14,7 @@ function record(input, shape) {
     if (typeof value !== 'string') invalid('Invalid ' + key);
     const clean = value.trim();
     if (limit === 'url') {
-      if (clean) {
+      if (clean && !(/^\/api\/media\/[a-f0-9]{24}$/i.test(clean) && ['resume','photo','image','url'].includes(key))) {
         let url; try { url = new URL(clean); } catch { invalid('Enter a valid HTTPS URL for ' + key); }
         if (url.protocol !== 'https:' || clean.length > 2048 || url.username || url.password) invalid('Enter a valid HTTPS URL for ' + key);
       }
@@ -43,4 +43,14 @@ export function validateMessage(input) {
   const message = record(input,{name:120,email:254,message:3000});
   if (!message.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(message.email) || message.message.length < 10) invalid('Enter your name, valid email and a message of at least 10 characters.');
   return message;
+}
+
+export function validateMedia(data,mime){
+  if(!Buffer.isBuffer(data)||data.length===0||data.length>2*1024*1024)invalid('Choose a file up to 2 MB.');
+  const valid=(mime==='image/jpeg'&&data.subarray(0,3).equals(Buffer.from([255,216,255])))||
+    (mime==='image/png'&&data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))||
+    (mime==='image/webp'&&data.toString('ascii',0,4)==='RIFF'&&data.toString('ascii',8,12)==='WEBP')||
+    (mime==='application/pdf'&&data.toString('ascii',0,5)==='%PDF-');
+  if(!valid)invalid('Only valid JPG, PNG, WebP and PDF files are accepted.');
+  return data;
 }
