@@ -169,3 +169,43 @@
 .motion-pending:focus-within{opacity:1;translate:none}
 @media(max-width:800px){[data-motion-direction]{--motion-x:0px;--motion-y:24px}.motion-visible{animation-duration:.6s}}
 @media(prefers-reduced-motion:reduce){.page-loader{display:none!important}.motion-pending,.motion-visible{opacity:1!important;translate:none!important;animation:none!important}}
+
+/* Interactive portfolio polish — lightweight effects, no external animation runtime. */
+.portfolio-page .hero{--hero-x:30%;--hero-y:45%;--scroll-depth:0px}
+.portfolio-page .hero::before{background:radial-gradient(ellipse at var(--hero-x) var(--hero-y),var(--soft-glow),transparent 58%);transition:opacity .35s}
+.portfolio-page .hero.spotlight-active::before{opacity:1.75}
+.portfolio-page .art-grid{translate:0 var(--scroll-depth);inset:-38px 0 0}
+.scroll-cue{display:flex;align-items:center;justify-content:center;gap:10px;margin:-10px auto 26px;width:max-content;max-width:100%;font-size:12px;color:var(--muted);font-weight:700;transition:color .2s}
+.scroll-cue:hover{color:var(--purple)}
+.scroll-cue-arrow{display:grid;place-items:center;border:1px solid var(--line);width:26px;height:26px;border-radius:50%;font-size:16px;animation:cue-bounce 2s ease-in-out infinite}
+@keyframes cue-bounce{50%{translate:0 4px}}
+.portfolio-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 36px}
+.overview-item{position:relative;display:flex;align-items:baseline;gap:14px;min-width:0;background:var(--surface);border:1px solid var(--line);padding:18px 17px;border-radius:17px;overflow:hidden;transition:border-color .25s,background .25s,translate .25s}
+.overview-item:hover{border-color:var(--purple);translate:0 -4px;background:var(--surface-2)}
+.overview-number{font-size:clamp(30px,4vw,48px);line-height:1;letter-spacing:-.065em;color:var(--purple);font-variant-numeric:tabular-nums}
+.overview-label{font-weight:700;color:var(--muted);font-size:13px}
+.overview-arrow{position:absolute;right:10px;top:10px;color:var(--purple);font-size:13px;transition:translate .25s}
+.overview-item:hover .overview-arrow{translate:2px -2px}
+.portfolio-page .section-head h2{position:relative;padding-bottom:15px}
+.portfolio-page .section-head h2::after{content:"";position:absolute;bottom:0;left:0;width:clamp(55px,15vw,135px);height:3px;background:linear-gradient(90deg,var(--purple),var(--accent));border-radius:3px;transform-origin:left;transform:scaleX(1)}
+.portfolio-page .section-head.motion-pending h2::after{transform:scaleX(0)}
+.portfolio-page .section-head.motion-visible h2::after{animation:heading-line .85s .18s cubic-bezier(.2,.8,.3,1) both}
+@keyframes heading-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.portfolio-page .project-art[data-project=portfolio]{background:radial-gradient(ellipse at 15% 10%,#ddd4fe,#7972a3 55%,#353450)}
+[data-project=portfolio] .project-visual{background:#20202bee;color:#f6edff;transform:rotate(-2deg) translateY(8px)}
+[data-project=portfolio] .visual-bars{background:linear-gradient(90deg,#d5f969a8 65%,#ffffff26 65%)}
+.system-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+.system-step{position:relative;min-width:0;display:grid;gap:6px;border:1px solid var(--line);background:var(--bg);padding:13px 10px;border-radius:12px;transition:border-color .25s,translate .25s}
+.system-step:hover{border-color:var(--purple);translate:0 -2px}
+.system-step strong{font-size:14px;color:var(--purple)}
+.system-step small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.system-step:not(:last-child)::after{content:"›";position:absolute;right:-8px;top:50%;translate:0 -50%;color:var(--purple);font-size:19px;z-index:1}
+.portfolio-page #certifications .timeline{border-left-color:var(--accent);padding-top:18px}
+.portfolio-page #certifications .timeline a{display:inline-flex;align-items:center;border:1px solid var(--line);padding:5px 12px;margin-top:10px;border-radius:100px;text-decoration:none;font-size:12px;font-weight:700;transition:background .2s,color .2s,border-color .2s}
+.portfolio-page #certifications .timeline a:hover{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.portfolio-page .theme,.portfolio-page .filter-button{position:relative;overflow:hidden}
+.click-ripple{position:absolute;width:12px;height:12px;opacity:.35;pointer-events:none;border-radius:50%;background:currentColor;transform:translate(-50%,-50%) scale(0);animation:button-ripple .65s ease-out forwards}
+@keyframes button-ripple{to{opacity:0;transform:translate(-50%,-50%) scale(23)}}
+@media(max-width:800px){.portfolio-overview{gap:8px}.overview-item{padding:15px 11px;gap:6px;flex-direction:column}.overview-label{font-size:11px}.scroll-cue{margin:0 auto 18px}.system-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.system-step:nth-child(2)::after{content:none}}
+@media(max-width:380px){.overview-item{padding:13px 9px}.overview-arrow{right:6px;top:6px}.overview-number{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.scroll-cue-arrow,.click-ripple{animation:none!important}.click-ripple{display:none}.overview-item:hover,.system-step:hover,.overview-item:hover .overview-arrow,.portfolio-page .art-grid{translate:none!important}.portfolio-page .section-head h2::after{transform:none!important}}
