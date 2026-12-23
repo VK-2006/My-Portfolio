@@ -284,3 +284,21 @@
 #case-limitations>p{border-left:3px solid var(--purple);padding:14px 16px;background:var(--bg);border-radius:0 12px 12px 0}
 @media(max-width:700px){.project-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:18px}.case-grid{grid-template-columns:1fr}.case-system-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.case-system-flow .system-step:nth-child(2):after{content:none}.case-section{padding-block:22px}.case-hero{padding:24px 18px}.case-nav{padding-inline:18px}}
 @media(prefers-reduced-motion:reduce){.case-item:hover{transform:none}.case-nav-button,.case-item{transition:none}.project-dialog[open]{animation:none}}
+
+/* Profile card over an original seamless video background. */
+.portfolio-page .hero-art.profile-hero{position:relative;isolation:isolate;display:grid;place-items:center;padding:54px 24px 32px;background:radial-gradient(ellipse at 70% 30%,#123a5e,#15112d 50%,#040a19);overflow:hidden;transform:none;border:1px solid #6e9cdb60;box-shadow:0 28px 80px #07112280}
+.profile-hero::before,.profile-hero::after{display:none!important}
+.profile-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.profile-video-shade{position:absolute;inset:0;background:linear-gradient(140deg,#050b1670,#050b1622 60%,#02051077);z-index:-1;pointer-events:none}
+.hero-profile{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:13px;width:min(100%,355px);padding:32px 24px 28px;border:1px solid #a8cbff45;border-radius:24px;background:linear-gradient(130deg,#101c36b8,#080c1ab0);backdrop-filter:blur(12px);box-shadow:0 18px 65px #0006,inset 0 1px 0 #ffffff22;color:#f5f7ff}
+.hero-avatar{position:relative;width:96px;height:96px;flex:none;display:grid;place-items:center;border:1px solid #a4cbff8c;border-radius:50%;background:radial-gradient(circle at 25% 10%,#386abc,#161c41 65%,#0b1126);box-shadow:0 0 0 7px #8caeff12,0 0 34px #467eee45;overflow:hidden}
+.hero-initials{font-size:35px;letter-spacing:-.08em;font-weight:800;line-height:1;color:#e9f1ff}
+.profile-hero .hero-avatar #portrait{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;transform:none;z-index:1;display:block}
+.hero-profile-status{color:#c9eddb;font-size:11px;display:flex;align-items:center;gap:7px;margin-top:3px}.hero-profile-status .pulse-dot{width:7px;height:7px;flex:none;background:#6ddaa8;box-shadow:0 0 10px #6ddaa8}
+.hero-profile h2{color:#f5f7ff;font-size:clamp(27px,4vw,39px);line-height:1.05;letter-spacing:-.06em;margin:0;overflow-wrap:anywhere}
+.hero-profile p{color:#c5d4ef;font-size:14px;line-height:1.45;margin:0}
+.hero-profile-skills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:3px}.hero-profile-skills span{font-size:11px;color:#d8e6ff;padding:5px 9px;border:1px solid #b3c9f13b;border-radius:100px;background:#6c9dde14}
+.hero-profile-links{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;width:100%;margin-top:8px}.hero-profile-links a{font-size:12px;font-weight:700;padding:10px 13px;border-radius:10px;color:#d8eaff;border:1px solid #8fa9d45c;background:#0a1426;transition:transform .2s,background .2s}.hero-profile-links a:first-child{background:#9fc8f4;color:#08162e;border-color:#afd8ff}.hero-profile-links a:hover{transform:translateY(-2px);background:#bbdbff;color:#071226}
+.profile-video-toggle{position:absolute;right:16px;top:16px;z-index:2;border:1px solid #9cbeed55;border-radius:100px;background:#050c1e97;color:#e0ebff;padding:7px 12px;font-size:11px;cursor:pointer}.profile-video-toggle:hover{border-color:#9cbeed}
+@media(max-width:520px){.portfolio-page .hero-art.profile-hero{padding:50px 15px 22px;min-height:355px}.hero-profile{padding:24px 13px 22px;gap:10px;border-radius:19px}.hero-avatar{width:76px;height:76px}.hero-initials{font-size:29px}.hero-profile h2{font-size:29px}.hero-profile-links a{padding:9px 11px}.profile-video-toggle{top:11px;right:11px}}
+@media(prefers-reduced-motion:reduce){.hero-profile-links a:hover{transform:none}}
