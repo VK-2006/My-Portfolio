@@ -412,10 +412,6 @@
 [data-theme=light] .site-video-scrim{background:linear-gradient(110deg,rgba(247,248,255,.92),rgba(237,243,255,.77) 60%,rgba(245,247,255,.85))}
 .profile-video-shade{background:linear-gradient(135deg,#050b1619,#02051015)}
 .hero-profile{backdrop-filter:none;background:linear-gradient(135deg,#09132bd9,#080c1ac2)}
-.reading-focus-toggle{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 12px;border-radius:100px;background:var(--surface);border:1px solid var(--line);font-weight:650;font-size:12px;color:var(--text);cursor:pointer;white-space:nowrap}
-.reading-focus-toggle:hover,.reading-focus-toggle:focus-visible{border-color:#a0c8ff;box-shadow:0 0 18px #8fb8ff40}
-.reading-focus-toggle[aria-pressed=true]{background:#c3d8ff;color:#121e3d;border-color:#b7d9ff;box-shadow:0 0 18px #93b8ff69}
-.focus-symbol{font-size:19px;line-height:1}
 .portfolio-page .nav{grid-template-columns:auto minmax(0,1fr) auto auto auto}
 .portfolio-page .site-video-backdrop video,.profile-video{transition:filter .35s ease,transform .35s ease,opacity .35s ease}
 .portfolio-page :is(.reading-focus-toggle,.button,.filter-button,.case-nav-button,.theme,.motion-toggle):focus-visible{outline:2px solid var(--purple);outline-offset:4px}
@@ -525,20 +521,6 @@
 [data-theme=light] .portfolio-page .hero-profile-skills span{color:#384b66;background:#ffffffc8;border-color:#b8c7df}
 [data-theme=light] .portfolio-page .hero-profile-links a:last-child{background:#fff;border-color:#aebbd2;color:#20314a}
 /* Focus mode changes content size, not the artwork or its animation. */
-.portfolio-page.reading-focus .reading-active{background:transparent;box-shadow:none;border-radius:0}
-.portfolio-page.reading-focus .reading-active :is(.section-head h2,.hero-copy h1,.contact>div>h2){text-decoration:underline;text-decoration-color:var(--purple);text-decoration-thickness:2px;text-underline-offset:.2em}
-.portfolio-page.reading-focus :is(.hero-copy,.hero-profile,.project-body,.case-section,.about,.skill,.timeline,.contact,footer){filter:none;opacity:1}
-.portfolio-page.reading-focus .hero h1{font-size:clamp(39px,7.8vw,115px);line-height:1.05}
-.portfolio-page.reading-focus .hero-copy .intro{font-size:clamp(20px,2vw,24px);line-height:1.75}
-.portfolio-page.reading-focus :is(.section-head h2,.contact h2){font-size:clamp(35px,5vw,69px)}
-.portfolio-page.reading-focus :is(.project-body h3,.skill h3,.timeline h4,.case-section h3){font-size:clamp(23px,2.2vw,28px);line-height:1.25}
-.portfolio-page.reading-focus :is(.section-intro,.project-body p,.about p,.timeline p,.case-item p,.case-section>p,.contact p,.skill p){font-size:19px;line-height:1.75}
-.portfolio-page.reading-focus .hero-profile h2{font-size:clamp(31px,4vw,44px)}
-.portfolio-page.reading-focus .hero-profile p{font-size:17px;line-height:1.55}
-.portfolio-page.reading-focus :is(.chip,.hero-profile-skills span,.toolkit-list span,.hero-meta,.footer,.case-nav-button,.filter-button){font-size:14px;line-height:1.5}
-.portfolio-page.reading-focus :is(.button,.hero-profile-links a,.detail-button){font-size:15px;line-height:1.4}
-.portfolio-page.reading-focus :is(input,textarea,label){font-size:16px}
-.portfolio-page.reading-focus .project-dialog :is(.dialog-intro,.case-item p,.case-section>p){font-size:19px}
 @media(max-width:800px){
   .portfolio-page .nav{grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px}
   .portfolio-page .hero::before,.portfolio-page .hero.spotlight-active::before{inset:5px -10px 0;border-radius:22px}
@@ -732,3 +714,103 @@
   .portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form):is(.auto-focus,:focus-within){scale:1.025}
 }
 @media(prefers-reduced-motion:reduce){.portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form):is(.auto-focus,:focus-within){scale:1}}
+/* Final RGB pass: animated, distinct red / green / blue zones on a neutral video.
+   RGB light is isolated to the fixed background; text and surfaces never inherit it. */
+.portfolio-page .site-video-backdrop video{filter:grayscale(1) brightness(.86);opacity:.88}
+[data-theme=light] .portfolio-page .site-video-backdrop video{filter:grayscale(1) invert(1);opacity:.40}
+.portfolio-page .site-video-backdrop .site-video-scrim{background:linear-gradient(105deg,#11111275,#15151520 62%,#11111235)}
+[data-theme=light] .portfolio-page .site-video-backdrop .site-video-scrim{background:linear-gradient(105deg,#ffffff7a,#ffffff20)}
+.portfolio-page .site-video-backdrop::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 13% 18%,rgb(255 42 83 / .30),transparent 54%),
+    radial-gradient(ellipse at 87% 25%,rgb(42 105 255 / .28),transparent 52%),
+    radial-gradient(ellipse at 61% 96%,rgb(22 230 124 / .26),transparent 54%);
+  background-size:125% 125%;background-repeat:no-repeat;
+  mix-blend-mode:screen;animation:rgb-background-drift 19s ease-in-out infinite alternate;
+}
+[data-theme=light] .portfolio-page .site-video-backdrop::after{
+  background-image:
+    radial-gradient(ellipse at 13% 18%,rgb(255 70 110 / .19),transparent 54%),
+    radial-gradient(ellipse at 87% 25%,rgb(70 134 255 / .18),transparent 52%),
+    radial-gradient(ellipse at 61% 96%,rgb(41 219 119 / .16),transparent 54%);
+  mix-blend-mode:multiply;
+}
+@keyframes rgb-background-drift{
+  0%{background-position:0% 0%,100% 0%,50% 100%}
+  50%{background-position:18% 31%,76% 23%,34% 76%}
+  100%{background-position:5% 12%,100% 34%,68% 90%}
+}
+.portfolio-page .hero-profile::before{
+  background:conic-gradient(from var(--light-angle),#fa648e,#efb66d,#54dca0,#598aff,#c881ff,#fa648e);
+}
+.portfolio-page .page-progress span,.portfolio-page .section-head h2::after{
+  background-image:linear-gradient(90deg,#ec6486,#eab568,#57c994,#6386ea,#ec6486);
+  background-size:200% 100%;
+}
+.portfolio-page .project::before{
+  background:conic-gradient(from var(--light-angle),transparent 0deg,#ef7899 40deg,#77d5a3 78deg,#749ef0 113deg,transparent 150deg 360deg);
+}
+/* Consistent interactive contrast, no old blue shadows or accidental overflow. */
+.portfolio-page :is(.button.secondary,.detail-button,.hero-profile-links a:last-child,.case-nav-button,.filter-button,.footer-links a)::before{
+  background:linear-gradient(100deg,transparent,#fff7,transparent);
+}
+.portfolio-page :is(.back-top,.theme):hover{animation:none;box-shadow:0 0 0 3px var(--soft-glow)}
+.portfolio-page :is(.case-item,.system-step):hover{box-shadow:0 0 16px var(--focus-shadow)}
+.portfolio-page :is(.button,.filter-button,.case-nav-button,.hero-profile-links a,.back-top,.theme,.dialog-close,.menu,.text-link,.nav a):focus-visible{
+  outline:2px solid var(--purple);outline-offset:3px;
+}
+.portfolio-page .project-art::after{background:linear-gradient(100deg,transparent,#ffffff42,transparent)}
+.portfolio-page :is(.chip,.hero-profile-skills span):hover{background-image:none;animation:none}
+.portfolio-page :is(.project-grid,.skill-grid,.about-grid,.journey,.contact,.case-grid,.case-system-flow)>*{min-width:0}
+.portfolio-page :is(.section-head h2,.project-body h3,.timeline h4,.skill-heading h3,.case-hero h2,.contact h2){overflow-wrap:anywhere}
+.portfolio-page .project-dialog{
+  padding:0;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);
+  overflow:auto;overscroll-behavior:contain;scroll-padding-top:112px;
+}
+.portfolio-page .project-dialog .dialog-top{
+  min-height:54px;height:54px;display:flex;align-items:center;justify-content:space-between;
+  padding:8px clamp(14px,3vw,32px);
+}
+.portfolio-page .project-dialog .dialog-top .eyebrow{margin:0}
+.portfolio-page .project-dialog .dialog-close{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;line-height:1}
+.portfolio-page .case-nav{top:54px;min-width:0;max-width:100%;overscroll-behavior-x:contain;padding-block:9px}
+.portfolio-page .case-nav-button{white-space:nowrap}
+.portfolio-page .case-system-flow .system-step{overflow-wrap:anywhere}
+.portfolio-page .case-actions{flex-wrap:wrap}
+.portfolio-page .case-hero h2{font-size:clamp(32px,5vw,60px)}
+.portfolio-page .case-item p{font-size:15px;line-height:1.65}
+.portfolio-page .contact-note{align-items:flex-start}
+.portfolio-page .contact-note .pulse-dot{margin-top:.5em}
+.portfolio-page .footer-links a{position:relative}
+.portfolio-page .footer .copyright{min-width:0}
+@media(max-width:800px){
+  .portfolio-page .project-grid{grid-template-columns:minmax(0,1fr)}
+  .portfolio-page .nav nav{max-height:calc(100dvh - 64px)}
+  .portfolio-page .section-head{align-items:flex-start;flex-wrap:wrap}
+  .portfolio-page .case-system-flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portfolio-page .case-system-flow .system-step:nth-child(even)::after{content:none}
+}
+@media(max-width:480px){
+  .portfolio-page .project-dialog{width:calc(100vw - 12px);max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);border-radius:14px}
+  .portfolio-page .case-hero{padding:18px 15px}
+  .portfolio-page .case-body{padding:0 15px 22px}
+  .portfolio-page .case-grid,.portfolio-page .case-system-flow{grid-template-columns:minmax(0,1fr)}
+  .portfolio-page .case-system-flow .system-step::after{content:none}
+  .portfolio-page .case-system-flow .system-step{min-height:0}
+  .portfolio-page .case-section{padding-block:20px}
+  .portfolio-page .case-steps .case-item{padding-left:54px}
+  .portfolio-page .case-steps .case-item::before{left:10px}
+  .portfolio-page .case-nav{padding-inline:14px}
+  .portfolio-page .nav .theme{min-height:40px}
+  .portfolio-page .project-body .actions .button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  .portfolio-page .site-video-backdrop::after{animation:none!important}
+}
+@media(forced-colors:active){
+  .portfolio-page .site-video-backdrop{display:none}
+  .portfolio-page .hero-profile::before,.portfolio-page .hero-profile::after{display:none}
+  .portfolio-page .auto-focus{outline:1px solid Highlight}
+}
+
