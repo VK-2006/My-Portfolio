@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const node=(tag,text,className)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(className)el.className=className;return el;};
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer=window.matchMedia('(hover: hover) and (pointer: fine)');
-const detailFields=['overview','features','architecture','learning'];
+const detailFields=["overview","features","architecture","learning","problem","workflow","systemFlow","dataModel","engineering","limitations"];
 let portfolio=null,filter='All',lastDialogTrigger=null;
 function safeURL(raw){if(/^\/api\/media\/[a-f0-9]{24}$/i.test(raw))return raw;try{const u=new URL(raw);return u.protocol==='https:'?u.href:'';}catch{return '';}}
 function link(text,url,className='text-link'){const href=safeURL(url);if(!href)return null;const a=node('a',text,className);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;}
@@ -19,28 +19,57 @@ function art(item,index){
   function concept(){const visual=node('div','','project-visual');visual.setAttribute('aria-hidden','true');
     const top=node('div','','visual-top');top.append(node('span','● ● ●'),node('span',item.category||'Project'));
     const inner=node('div','','visual-inner');inner.append(node('strong',item.name),node('div','','visual-bars'));
-    const panels=node('div','','visual-panels');for(const name of multiline(item.features).slice(0,3)){panels.append(node('div',name,'visual-panel'));}
+    const panels=node('div','','visual-panels');for(const name of multiline(item.features).slice(0,3).map(value=>value.split(' — ')[0])){panels.append(node('div',name,'visual-panel'));}
     if(!panels.childElementCount)for(const name of list(item.stack).slice(0,3))panels.append(node('div',name,'visual-panel'));
     visual.append(top,inner,panels);box.replaceChildren(visual);}
   if(src){const img=node('img');img.src=src;img.alt=item.name+' project';img.loading='lazy';img.addEventListener('error',concept,{once:true});box.append(img);}else concept();
   return box;
 }
+function caseItem(value, separator=' — '){
+  const index=value.indexOf(separator);
+  return index<0?[value,'']:[value.slice(0,index),value.slice(index+separator.length)];
+}
 function openProject(item,trigger){
-  lastDialogTrigger=trigger;const content=$('dialog-content');const head=node('div','','dialog-hero');
-  const title=node('h2',item.name);title.id='dialog-title';head.append(node('p',item.category,'eyebrow'),title,node('p',item.overview||item.description,'dialog-intro'),chips(item.stack));
-  const fragments=[head];const features=multiline(item.features);
-  if(item.repository==='https://github.com/VK-2006/My-Portfolio'){
-    const diagram=node('section','','detail-block system-overview');diagram.append(node('h3','How this portfolio works'));
-    const flow=node('div','','system-flow');
-    for(const [label,detail] of [['Browser','HTML · CSS · JavaScript'],['API','Node.js · Express'],['Data','MongoDB Atlas'],['Delivery','GitHub · Vercel']]){
-      const step=node('div','','system-step');step.append(node('strong',label),node('small',detail));flow.append(step);
+  lastDialogTrigger=trigger;const dialog=$('project-dialog'),content=$('dialog-content');
+  const head=node('header','','dialog-hero case-hero');
+  const title=node('h2',item.name);title.id='dialog-title';
+  head.append(node('p',item.category,'eyebrow'),title,node('p',item.overview||item.description,'dialog-intro'),chips(item.stack));
+  const actions=node('div','','actions case-actions');
+  for(const a of [link('Visit live project ↗',item.demo,'button primary'),link('View source code ↗',item.repository,'button secondary')])if(a)actions.append(a);
+  if(actions.childElementCount)head.append(actions);
+  const nav=node('nav','','case-nav');nav.setAttribute('aria-label','Case study sections');
+  const body=node('div','','case-body');
+  function section(id,label,value,kind='text'){
+    if(!value?.trim())return;
+    const block=node('section','','detail-block case-section');block.id='case-'+id;
+    block.append(node('h3',label));
+    if(kind==='text')block.append(node('p',value));
+    else if(kind==='flow'){
+      const flow=node('ol','','case-system-flow');
+      for(const val of multiline(value)){const [name,detail]=caseItem(val,' | ');const step=node('li','','system-step');step.append(node('strong',name));if(detail)step.append(node('small',detail));flow.append(step);}
+      block.append(flow);
+    }else{
+      const list=node(kind==='steps'?'ol':'ul','','case-list '+(kind==='steps'?'case-steps':'case-grid'));
+      for(const val of multiline(value)){const [name,detail]=caseItem(val);const li=node('li','','case-item');li.append(node('strong',name));if(detail)li.append(node('p',detail));list.append(li);}
+      block.append(list);
     }
-    diagram.append(flow,node('p','The browser calls the REST API; the API reads and writes MongoDB. GitHub and Vercel manage deployment.'));fragments.push(diagram);
+    body.append(block);
+    const button=node('button',label,'case-nav-button');button.type='button';
+    button.addEventListener('click',()=>{const top=block.getBoundingClientRect().top-dialog.getBoundingClientRect().top+dialog.scrollTop-nav.offsetHeight-$('dialog-close').parentElement.offsetHeight-18;dialog.scrollTo({top:Math.max(0,top),behavior:reduced.matches?'instant':'smooth'});});
+    nav.append(button);
   }
-  if(features.length){const block=node('section','','detail-block');block.append(node('h3','Core features'));const ul=node('ul','','feature-list');for(const value of features)ul.append(node('li',value));block.append(ul);fragments.push(block);}
-  for(const [key,label] of [['architecture','Technical architecture'],['learning','What I learned']])if(item[key]){const block=node('section','','detail-block');block.append(node('h3',label),node('p',item[key]));fragments.push(block);}
-  const actions=node('div','','actions');for(const a of [link('Visit live project ↗',item.demo,'button primary'),link('View source code ↗',item.repository,'button secondary')])if(a)actions.append(a);if(actions.childElementCount)fragments.push(actions);
-  content.replaceChildren(...fragments);$('project-dialog').showModal();document.body.classList.add('dialog-open');$('dialog-close').focus();
+  section('problem','Problem & objective',item.problem);
+  section('features','Core features',item.features,'grid');
+  section('workflow','How it works',item.workflow,'steps');
+  section('system','System architecture',item.systemFlow,'flow');
+  section('architecture',item.systemFlow?'Technical implementation':'Technical architecture',item.architecture);
+  section('data','Data model',item.dataModel,'grid');
+  section('engineering','Engineering decisions',item.engineering,'grid');
+  section('learning','Learning outcomes',item.learning);
+  section('limitations','Scope & limitations',item.limitations);
+  if(safeURL(item.image)){const figure=node('figure','','case-screenshot');const img=node('img');img.src=safeURL(item.image);img.alt=item.name+' project screenshot';figure.append(img);img.addEventListener('error',()=>figure.remove(),{once:true});head.append(figure);}
+  content.replaceChildren(head,nav,body);if(!nav.childElementCount)nav.hidden=true;
+  dialog.showModal();dialog.scrollTop=0;document.body.classList.add('dialog-open');$('dialog-close').focus({preventScroll:true});
 }
 function renderProjects(){
   const items=portfolio.projects.filter(item=>filter==='All'||item.category===filter);
@@ -48,9 +77,9 @@ function renderProjects(){
   fill('projects',items,item=>{
     const article=node('article','','project interactive-card');const body=node('div','','project-body');
     const category=node('p',item.category,'eyebrow');body.append(category,node('h3',item.name),node('p',item.description),chips(item.stack));
-    const highlights=multiline(item.features).slice(0,2);
+    const highlights=multiline(item.features).slice(0,2).map(value=>value.split(' — ')[0]);
     if(highlights.length){const ul=node('ul','','project-highlights');for(const value of highlights)ul.append(node('li',value));body.append(ul);}
-    const actions=node('div','','actions');const detail=node('button','View project details ↗','button secondary detail-button');detail.type='button';detail.addEventListener('click',()=>openProject(item,detail));actions.append(detail);
+    const actions=node('div','','actions');const detail=node('button','Explore case study ↗','button secondary detail-button');detail.type='button';detail.addEventListener('click',()=>openProject(item,detail));actions.append(detail);
     for(const a of [link('Live ↗',item.demo),link('Code ↗',item.repository)])if(a)actions.append(a);
     body.append(actions);article.append(art(item,portfolio.projects.indexOf(item)),body);return article;
   });
