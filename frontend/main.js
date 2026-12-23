@@ -289,3 +289,6 @@ if(aboutCard){
   const icon=aboutCard.querySelector('.about-icon');
   if(icon){icon.replaceChildren(node('span','VK','neon-monogram'));icon.classList.add('neon-profile');icon.setAttribute('aria-hidden','true');}
 }
+
+// Keep the copyright year current without requiring a redeploy.
+if($('copyright-year'))$('copyright-year').textContent=String(new Date().getFullYear());
