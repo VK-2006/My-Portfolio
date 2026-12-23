@@ -3,14 +3,14 @@ const node=(tag,text,className)=>{const el=document.createElement(tag);if(text)e
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer=window.matchMedia('(hover: hover) and (pointer: fine)');
 const detailFields=["overview","features","architecture","learning","problem","workflow","systemFlow","dataModel","engineering","limitations"];
-let portfolio=null,filter='All',lastDialogTrigger=null;
+let portfolio=null,filter='All',lastDialogTrigger=null,projectQuery='';
 function safeURL(raw){if(/^\/api\/media\/[a-f0-9]{24}$/i.test(raw))return raw;try{const u=new URL(raw);return u.protocol==='https:'?u.href:'';}catch{return '';}}
 function link(text,url,className='text-link'){const href=safeURL(url);if(!href)return null;const a=node('a',text,className);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;}
 function configureLink(id,url){const el=$(id);const href=safeURL(url);el.hidden=!href;if(href){el.href=href;el.target='_blank';el.rel='noopener noreferrer';}}
 function list(raw=''){return raw.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);}
 function chips(raw){const div=node('div','','chips');for(const item of list(raw))div.append(node('span',item,'chip'));return div;}
 function multiline(raw=''){return raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);}
-function enrich(data,seed){return {...data,projects:data.projects.map(item=>{const fallback=seed?.projects?.find(p=>p.name===item.name)||{};return {...item,...Object.fromEntries(detailFields.map(key=>[key,item[key]??fallback[key]??'']))};})};}
+function enrich(data,seed){return {...data,profile:{...seed?.profile,...data.profile},notes:data.notes??seed?.notes??[],testimonials:data.testimonials??seed?.testimonials??[],achievements:data.achievements??seed?.achievements??[],projects:data.projects.map(item=>{const fallback=seed?.projects?.find(p=>p.name===item.name)||{};return {...item,...Object.fromEntries([...detailFields,'demoVideo','gallery'].map(key=>[key,item[key]??fallback[key]??'']))};})};}
 function timeline(item){const card=node('article','','timeline interactive-card');card.append(node('small',item.period||item.organization),node('h4',item.title));if(item.period)card.append(node('p',item.organization));if(item.description)card.append(node('p',item.description));const a=link('View certificate ↗',item.url);if(a)card.append(a);return card;}
 function fill(id,items,render){const el=$(id);el.replaceChildren(...items.map(render));if(!items.length)el.append(node('p','Updates coming soon.','empty'));}
 function art(item,index){
@@ -21,7 +21,7 @@ function art(item,index){
     const inner=node('div','','visual-inner');inner.append(node('strong',item.name),node('div','','visual-bars'));
     const panels=node('div','','visual-panels');for(const name of multiline(item.features).slice(0,3).map(value=>value.split(' — ')[0])){panels.append(node('div',name,'visual-panel'));}
     if(!panels.childElementCount)for(const name of list(item.stack).slice(0,3))panels.append(node('div',name,'visual-panel'));
-    visual.append(top,inner,panels);box.replaceChildren(visual);}
+    visual.append(top,inner,panels);const caption=node('span','Project concept preview','visual-caption');box.replaceChildren(visual,caption);}
   if(src){const img=node('img');img.src=src;img.alt=item.name+' project';img.loading='lazy';img.addEventListener('error',concept,{once:true});box.append(img);}else concept();
   return box;
 }
@@ -36,6 +36,7 @@ function openProject(item,trigger){
   head.append(node('p',item.category,'eyebrow'),title,node('p',item.overview||item.description,'dialog-intro'),chips(item.stack));
   const actions=node('div','','actions case-actions');
   for(const a of [link('Visit live project ↗',item.demo,'button primary'),link('View source code ↗',item.repository,'button secondary')])if(a)actions.append(a);
+  const demoVideo=link('Watch project demo ↗',item.demoVideo,'button secondary');if(demoVideo)actions.append(demoVideo);
   if(actions.childElementCount)head.append(actions);
   const nav=node('nav','','case-nav');nav.setAttribute('aria-label','Case study sections');
   const body=node('div','','case-body');
@@ -68,15 +69,19 @@ function openProject(item,trigger){
   section('learning','Learning outcomes',item.learning);
   section('limitations','Scope & limitations',item.limitations);
   if(safeURL(item.image)){const figure=node('figure','','case-screenshot');const img=node('img');img.src=safeURL(item.image);img.alt=item.name+' project screenshot';figure.append(img);img.addEventListener('error',()=>figure.remove(),{once:true});head.append(figure);}
+  const galleryUrls=multiline(item.gallery).map(safeURL).filter(Boolean).slice(0,8);
+  if(galleryUrls.length){const block=node('section','','case-section');block.id='case-gallery';block.append(node('h3','Project gallery'));const grid=node('div','','case-gallery');for(const src of galleryUrls){const a=link('Open screenshot',src,'gallery-image');if(!a)continue;const img=node('img');img.src=src;img.alt=item.name+' screenshot';img.loading='lazy';a.replaceChildren(img);img.addEventListener('error',()=>a.remove(),{once:true});grid.append(a);}block.append(grid);body.append(block);const b=node('button','Gallery','case-nav-button');b.type='button';b.addEventListener('click',()=>{dialog.scrollTo({top:Math.max(0,block.getBoundingClientRect().top-dialog.getBoundingClientRect().top+dialog.scrollTop-nav.offsetHeight-$('dialog-close').parentElement.offsetHeight-18),behavior:reduced.matches?'instant':'smooth'});});nav.append(b);}
   content.replaceChildren(head,nav,body);if(!nav.childElementCount)nav.hidden=true;
   dialog.showModal();dialog.scrollTop=0;document.body.classList.add('dialog-open');$('dialog-close').focus({preventScroll:true});
 }
 function renderProjects(){
-  const items=portfolio.projects.filter(item=>filter==='All'||item.category===filter);
+  const terms=projectQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  const items=portfolio.projects.slice().sort((a,b)=>Number(b.featured==='yes')-Number(a.featured==='yes')).filter(item=>(filter==='All'||item.category===filter)&&terms.every(term=>[item.name,item.category,item.description,item.stack,item.overview,item.features].join(' ').toLowerCase().includes(term)));
   $('project-count').textContent=items.length+' '+(items.length===1?'project':'projects');
   fill('projects',items,item=>{
     const article=node('article','','project interactive-card');const body=node('div','','project-body');
     const category=node('p',item.category,'eyebrow');body.append(category,node('h3',item.name),node('p',item.description),chips(item.stack));
+    if(item.status)body.append(node('p',item.status,'project-status'));if(item.featured==='yes')category.textContent='Featured · '+item.category;
     const highlights=multiline(item.features).slice(0,2).map(value=>value.split(' — ')[0]);
     if(highlights.length){const ul=node('ul','','project-highlights');for(const value of highlights)ul.append(node('li',value));body.append(ul);}
     const actions=node('div','','actions');const detail=node('button','Explore case study ↗','button secondary detail-button');detail.type='button';detail.addEventListener('click',()=>openProject(item,detail));actions.append(detail);
@@ -93,8 +98,8 @@ function renderFilters(){
 }
 const skillDescriptions={'Internship & training':'Technologies covered during formal full-stack training and internship.',Backend:'Application logic, API design and secure authentication.',Frontend:'Responsive interfaces and browser-side interactions.',Databases:'Data modelling, storage and queries.','Programming & tools':'Problem solving, version control and development workflows.'};
 function render(data){
-  portfolio=data;const p=data.profile;$('name').textContent=p.name;$('role').textContent=p.role;$('intro').textContent=p.intro;$('about-text').textContent=p.about;$('location').textContent=p.location;
-  for(const key of ['github','linkedin','resume'])configureLink(key,p[key]);
+  portfolio=data;const p=data.profile;$('hero-name').textContent=p.name+'.';$('hero-role').textContent=p.role;$('name').textContent=p.name;$('role').textContent=p.role;$('intro').textContent=p.intro;$('about-text').textContent=p.about;$('location').textContent=p.location;
+  for(const key of ['github','linkedin','resume'])configureLink(key,p[key]);configureLink('hero-github',p.github);configureLink('hero-linkedin',p.linkedin);configureLink('footer-linkedin',p.linkedin);
   const image=safeURL(p.photo);if(image){$('portrait').src=image;$('portrait').alt=p.name;$('portrait').hidden=false;}
   const technologies=[...new Set(data.skills.flatMap(skill=>list(skill.items)))].slice(0,10);
   $('toolkit').replaceChildren(...technologies.map(text=>node('span',text)));
@@ -102,17 +107,18 @@ function render(data){
   fill('skills',data.skills,(item)=>{const card=node('article','','skill interactive-card');const count=list(item.items).length;const header=node('div','','skill-heading');header.append(node('h3',item.category),node('span',String(count),'skill-count'));card.append(header);if(skillDescriptions[item.category])card.append(node('p',skillDescriptions[item.category],'skill-description'));card.append(chips(item.items));return card;});
   fill('education',data.education,timeline);fill('experience-list',data.experience,timeline);fill('certifications',data.certifications,timeline);
   renderOverview(data);
+  renderStudioExtras(data);
   setupCards(document);
   observeMotion(document);
 }
 function setupCards(root){
   for(const card of root.querySelectorAll('.interactive-card:not([data-motion])')){
     card.dataset.motion='true';
-    card.addEventListener('pointermove',event=>{if(reduced.matches||!finePointer.matches)return;const rect=card.getBoundingClientRect();const x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100)),y=Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100));card.style.setProperty('--mx',x+'%');card.style.setProperty('--my',y+'%');card.style.setProperty('--ry',((x-50)*.07)+'deg');card.style.setProperty('--rx',((50-y)*.07)+'deg');});
+    card.addEventListener('pointermove',event=>{if(reduced.matches||document.documentElement.classList.contains('motion-reduced')||!finePointer.matches)return;const rect=card.getBoundingClientRect();const x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100)),y=Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100));card.style.setProperty('--mx',x+'%');card.style.setProperty('--my',y+'%');card.style.setProperty('--ry',((x-50)*.07)+'deg');card.style.setProperty('--rx',((50-y)*.07)+'deg');});
     card.addEventListener('pointerleave',()=>{card.style.removeProperty('--mx');card.style.removeProperty('--my');card.style.setProperty('--ry','0deg');card.style.setProperty('--rx','0deg');});
   }
 }
-let theme='dark';try{theme=localStorage.getItem('portfolio-theme')==='light'?'light':'dark';}catch{}
+let theme=document.documentElement.dataset.theme||'dark';
 function setTheme(value){document.documentElement.dataset.theme=value;$('theme').textContent=value==='dark'?'☀ Light':'☾ Dark';$('theme').setAttribute('aria-label',value==='dark'?'Switch to light theme':'Switch to dark theme');$('theme').title=value==='dark'?'Switch to light theme':'Switch to dark theme';try{localStorage.setItem('portfolio-theme',value);}catch{}}
 setTheme(theme);$('theme').addEventListener('click',()=>{
   setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
@@ -121,7 +127,7 @@ setTheme(theme);$('theme').addEventListener('click',()=>{
 const closeMenu=()=>{$('navigation').classList.remove('open');$('menu').setAttribute('aria-expanded','false');};
 const menuGlyph=node('span','','menu-glyph');menuGlyph.setAttribute('aria-hidden','true');menuGlyph.append(node('i'),node('i'),node('i'));$('menu').append(menuGlyph);
 document.addEventListener('pointerdown',event=>{if($('navigation').classList.contains('open')&&!$('site-header').contains(event.target))closeMenu();},{passive:true});
-window.matchMedia('(min-width:801px)').addEventListener('change',event=>{if(event.matches)closeMenu();});
+window.matchMedia('(min-width:1201px)').addEventListener('change',event=>{if(event.matches)closeMenu();});
 $('menu').addEventListener('click',()=>{const open=$('navigation').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(open));});
 $('navigation').addEventListener('click',closeMenu);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('navigation').classList.contains('open')){closeMenu();$('menu').focus();}});
@@ -136,7 +142,7 @@ async function load(){
 setupCards(document);
 $('portrait').addEventListener('error',()=>{$('portrait').hidden=true;});
 $('contact-form').addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;$('contact-status').textContent='Sending…';try{const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const d=await r.json();if(!r.ok)throw Error(d.error||'Unable to send.');$('contact-status').textContent=d.message;form.reset();}catch(error){$('contact-status').textContent=error instanceof SyntaxError?'Contact service is not connected yet.':error.message;}finally{button.disabled=false;}});
-let queued=false;function updateScroll(){queued=false;const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;$('progress').style.transform='scaleX('+(max>0?Math.max(0,Math.min(1,y/max)):0)+')';$('back-top').hidden=y<450;$('site-header').classList.toggle('scrolled',y>20);if(!reduced.matches&&y<innerHeight*1.2)hero.style.setProperty('--scroll-depth',Math.min(y*.065,42)+'px');else hero.style.setProperty('--scroll-depth','0px');let current='home';for(const id of ['home','work','about','experience','contact'])if($(id).getBoundingClientRect().top<=150)current=id;for(const a of $('navigation').querySelectorAll('a')){if(a.hash==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}}
+let queued=false;function updateScroll(){queued=false;const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;$('progress').style.transform='scaleX('+(max>0?Math.max(0,Math.min(1,y/max)):0)+')';$('back-top').hidden=y<450;$('site-header').classList.toggle('scrolled',y>20);if(!reduced.matches&&y<innerHeight*1.2)hero.style.setProperty('--scroll-depth',Math.min(y*.065,42)+'px');else hero.style.setProperty('--scroll-depth','0px');let current='home';for(const id of ['home','work','about','skills-section','experience','education-section','certifications-section','achievements','resume-section','notes','contact'])if($(id).getBoundingClientRect().top<=150)current=id;for(const a of $('navigation').querySelectorAll('a')){if(a.hash==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}}
 function queueScroll(){if(!queued){queued=true;requestAnimationFrame(updateScroll);}}
 addEventListener('scroll',queueScroll,{passive:true});addEventListener('resize',queueScroll);
 $('back-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:reduced.matches?'instant':'smooth'}));
@@ -176,7 +182,7 @@ const hero=$('home');
 const cue=node('a','Scroll to explore','scroll-cue');cue.href='#work';const cueArrow=node('span','↓','scroll-cue-arrow');cueArrow.setAttribute('aria-hidden','true');cue.append(cueArrow);hero.after(cue);
 let pointerFrame=0,px=50,py=50;
 hero.addEventListener('pointermove',event=>{
-  if(reduced.matches||!finePointer.matches)return;
+  if(reduced.matches||document.documentElement.classList.contains('motion-reduced')||!finePointer.matches)return;
   const rect=hero.getBoundingClientRect();px=(event.clientX-rect.left)/rect.width*100;py=(event.clientY-rect.top)/rect.height*100;
   if(!pointerFrame)pointerFrame=requestAnimationFrame(()=>{pointerFrame=0;hero.style.setProperty('--hero-x',px+'%');hero.style.setProperty('--hero-y',py+'%');hero.classList.add('spotlight-active');});
 },{passive:true});
@@ -185,7 +191,7 @@ document.addEventListener('click',event=>{
   if(reduced.matches||event.detail===0)return;const button=event.target.closest('.button,.filter-button,.theme');if(!button||button.disabled)return;
   const rect=button.getBoundingClientRect();const ripple=node('span','','click-ripple');ripple.setAttribute('aria-hidden','true');ripple.style.left=(event.clientX-rect.left)+'px';ripple.style.top=(event.clientY-rect.top)+'px';button.append(ripple);ripple.addEventListener('animationend',()=>ripple.remove(),{once:true});setTimeout(()=>ripple.remove(),850);
 });
-const motionSelector='.tech-strip,.portfolio-overview,.overview-item,.section-head,.section-intro,.project-controls,.project,.about-grid>.about,.skill,.engineering,.process-flow>div,.journey>div>h3,.timeline,.journey .empty,.contact>div,.contact>form,.footer';
+const motionSelector='.tech-strip,.portfolio-overview,.overview-item,.section-head,.section-intro,.project-controls,.project,.about-grid>.about,.skill,.engineering,.process-flow>div,.journey>div>h3,.timeline,.journey .empty,.repo-card,.note-card,.learning-panel,.contact>div,.contact>form,.footer';
 let motionObserver=null;
 function showMotion(el,instant=false){
   motionObserver?.unobserve(el);
@@ -194,7 +200,7 @@ function showMotion(el,instant=false){
   else el.classList.remove('motion-visible');
 }
 function observeMotion(root){
-  if(reduced.matches||!motionObserver)return;
+  if(reduced.matches||document.documentElement.classList.contains('motion-reduced')||!motionObserver)return;
   for(const el of root.querySelectorAll(motionSelector)){
     if(el.dataset.scrollMotion)continue;
     el.dataset.scrollMotion='true';
@@ -222,10 +228,11 @@ try{const today=new Date().toISOString().slice(0,10);if(sessionStorage.getItem('
 function installAmbientBackground(){
   const video=$('site-video');if(!video)return;
   video.muted=true;video.loop=true;video.playsInline=true;
-  const sync=()=>{if(reduced.matches||document.hidden){video.pause();}else{video.play().catch(()=>{});}};
+  const sync=()=>{if(reduced.matches||document.hidden||document.documentElement.classList.contains('motion-reduced')){video.pause();}else{video.play().catch(()=>{});}};
   video.addEventListener('error',()=>{video.hidden=true;});
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',sync);
+  $('motion-toggle').addEventListener('click',()=>{const active=document.documentElement.classList.toggle('motion-reduced');$('motion-toggle').setAttribute('aria-pressed',String(active));$('motion-toggle').textContent=active?'Restore motion':'Reduce motion';try{localStorage.setItem('portfolio-motion',active?'reduced':'normal');}catch{}sync();});$('motion-toggle').setAttribute('aria-pressed',String(document.documentElement.classList.contains('motion-reduced')));if(document.documentElement.classList.contains('motion-reduced'))$('motion-toggle').textContent='Restore motion';
   sync();
 }
 installAmbientBackground();
@@ -251,7 +258,7 @@ function installRoleTyping(){
   if('IntersectionObserver'in window){inView=false;new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;sync();},{threshold:0}).observe(line);}
   reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);sync();
 }
-installRoleTyping();
+// A static designation avoids distracting or delayed identity text.
 
 // Monogram only, never a generated or unapproved personal photograph.
 const aboutCard=document.querySelector('.about-grid>.about');
@@ -266,7 +273,7 @@ if($('copyright-year'))$('copyright-year').textContent=String(new Date().getFull
 // Automatic reading emphasis: highlight the content intersecting the reading band.
 function installAutoFocus(){
   const main=$('main');if(!main)return;
-  const selector='.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form';
+  const selector='.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form,.repo-card,.note-card,.learning-panel';
   let selected=new Set(),pending=0;
   function update(){
     pending=0;
@@ -291,3 +298,121 @@ function installAutoFocus(){
   schedule();
 }
 installAutoFocus();
+
+
+// Recruiter-friendly additions; all data originates from published content.
+function renderStudioExtras(data){
+  const p=data.profile;
+  for(const id of ['hero-resume','resume-download'])configureLink(id,p.resume);
+  if(safeURL(p.resume)&&safeURL(p.resume).startsWith('/api/media/'))$('resume-download').setAttribute('download','Venkata-Kiran-resume.pdf');
+  else $('resume-download').textContent='Open résumé file ↗';
+  const learning=p.learning?.trim();$('learning-panel').hidden=!learning&&!safeURL(p.leetcode)&&!safeURL(p.hackerrank);
+  $('learning-items').textContent=learning||'';
+  const profiles=$('coding-profiles');profiles.replaceChildren(...[link('LeetCode ↗',p.leetcode,'button secondary'),link('HackerRank ↗',p.hackerrank,'button secondary')].filter(Boolean));profiles.hidden=!profiles.childElementCount;
+  const title=p.seoTitle||p.name+' | Full-stack Developer';document.title=title; if(p.seoDescription)document.querySelector('meta[name=description]').content=p.seoDescription;renderResume(p);fill('achievement-list',data.achievements||[],timeline);if(!(data.achievements||[]).length)$('achievement-list').textContent='No additional achievements have been published.';
+  let selectedCategory='All';
+  const categories=['All',...new Set(data.certifications.map(x=>x.category||'Training & internship'))];
+  const certs=$('certifications');certs.classList.add('certificate-grid');
+  function renderCerts(){
+    certs.replaceChildren(...data.certifications.filter(x=>selectedCategory==='All'||(x.category||'Training & internship')===selectedCategory).map(item=>{
+      const card=node('article','','timeline certificate-card interactive-card');
+      const icon=node('div','✓','certificate-icon');icon.setAttribute('aria-hidden','true');
+      card.append(icon,node('small',[item.organization,item.period].filter(Boolean).join(' · ')),node('h4',item.title));
+      if(item.description)card.append(node('p',item.description));
+      if(safeURL(item.url)){const a=link('Open certificate ↗',item.url,'button secondary');card.append(a);if(item.url.startsWith('/api/media/')){const b=node('button','Preview','button secondary');b.type='button';b.onclick=()=>showDocument(item.title,item.url,b);card.append(b);}}
+      const verify=link('Verify credential ↗',item.verify,'text-link');if(verify)card.append(verify);
+      return card;
+    }));
+    if(!certs.childElementCount)certs.append(node('p','No certifications published in this category.','empty'));
+    setupCards(certs);observeMotion(certs);
+  }
+  $('certificate-filters').replaceChildren(...categories.map(category=>{const b=node('button',category,'filter-button');b.type='button';b.setAttribute('aria-pressed',String(category===selectedCategory));b.onclick=()=>{selectedCategory=category;for(const x of $('certificate-filters').children)x.setAttribute('aria-pressed',String(x.textContent===category));renderCerts();};return b;}));
+  renderCerts();
+  const notes=data.notes||[];$('notes').hidden=!notes.length;
+  $('note-list').replaceChildren(...notes.map(item=>{
+    const card=node('article','','note-card interactive-card');
+    card.append(node('p',item.category,'eyebrow'),node('h3',item.title),node('p',item.summary));
+    if(item.body){const details=node('details');details.append(node('summary','Read note'),node('p',item.body));card.append(details);}
+    const a=link('Reference ↗',item.url);if(a)card.append(a);return card;
+  }));
+  const testimonials=data.testimonials||[];$('testimonials-section').hidden=!testimonials.length;
+  $('testimonial-list').replaceChildren(...testimonials.map(item=>{
+    const card=node('article','','note-card interactive-card');card.append(node('blockquote',item.quote),node('h3',item.name),node('p',item.role));
+    const a=link('Recommendation ↗',item.url);if(a)card.append(a);return card;
+  }));
+  renderGithubFallback(data);loadGithub(data);
+}
+function renderGithubFallback(data){
+  if(!$('github-profile-link')||!$('github-repos'))return;
+  configureLink('github-profile-link',data.profile.github);
+  const repos=data.projects.filter(p=>/^https:\/\/github\.com\//i.test(safeURL(p.repository)));
+  $('github-repos').replaceChildren(...repos.map(p=>repoCard({name:p.name,url:p.repository,language:list(p.stack).slice(0,2).join(' · ')})));
+  $('github-status').textContent='Source repositories linked from the published project case studies.';
+}
+function repoCard(item){
+  const card=node('article','','repo-card interactive-card');const name=node('h3',item.name);card.append(node('div','</>','repo-icon'),name);
+  if(item.language)card.append(node('p',item.language,'repo-language'));
+  if(Number.isInteger(item.stars))card.append(node('p',item.stars+' star'+(item.stars===1?'':'s'),'repo-meta'));
+  const a=link('View repository ↗',item.url,'text-link');if(a)card.append(a);return card;
+}
+async function loadGithub(data){
+  try{const r=await fetch('/api/github');if(!r.ok)return;const live=await r.json();if(!Array.isArray(live.repositories))return;
+    const map=new Map(live.repositories.filter(x=>typeof x.url==='string').map(x=>[x.url.toLowerCase().replace(/\/$/,''),x]));
+    const selected=data.projects.filter(p=>/^https:\/\/github\.com\//i.test(safeURL(p.repository))).map(p=>{
+      const current=map.get(p.repository.toLowerCase().replace(/\/$/,''));return {name:p.name,url:p.repository,language:current?.language||list(p.stack).slice(0,2).join(' · '),stars:current?.stars};
+    });
+    if(selected.length&&selected.some(x=>Number.isInteger(x.stars))){$('github-repos').replaceChildren(...selected.map(repoCard));$('github-status').textContent='Public GitHub repository metadata; refreshed when GitHub is available.';setupCards($('github-repos'));observeMotion($('github-repos'));}
+  }catch{}
+}
+$('project-search').addEventListener('input',event=>{projectQuery=event.target.value.trim();if(portfolio)renderProjects();});
+for(const id of ['resume','hero-resume','resume-download','resume-file'])$(id)?.addEventListener('click',()=>{fetch('/api/resume-click',{method:'POST',keepalive:true}).catch(()=>{});});
+const guide=$('guide-dialog'),guideLaunch=$('guide-launch');
+guideLaunch.addEventListener('click',()=>{guide.showModal();$('guide-query').focus();});
+$('guide-close').addEventListener('click',()=>guide.close());
+guide.addEventListener('click',e=>{if(e.target===guide)guide.close();});
+guide.addEventListener('close',()=>guideLaunch.focus());
+const guidePrompts=['Projects using MongoDB','Internship experience','Technical skills','Where is the résumé?'];
+for(const question of guidePrompts){const b=node('button',question,'filter-button');b.type='button';b.addEventListener('click',()=>{$('guide-query').value=question;showGuide(question);});$('guide-suggestions').append(b);}
+$('guide-form').addEventListener('submit',e=>{e.preventDefault();showGuide($('guide-query').value);});
+function showGuide(raw){
+  const root=$('guide-results');root.replaceChildren();if(!portfolio){root.append(node('p','The portfolio is still loading. Try again shortly.'));return;}
+  const query=String(raw).toLowerCase().trim(),p=portfolio.profile;
+  const records=[
+    ...portfolio.projects.map(x=>({title:x.name,text:x.overview||x.description,tags:[x.category,x.stack,x.features,x.name].join(' '),anchor:'#work'})),
+    ...portfolio.skills.map(x=>({title:x.category,text:x.items,tags:'skills technologies toolkit '+x.items,anchor:'#about'})),
+    ...[...portfolio.education,...portfolio.experience].map(x=>({title:x.title,text:[x.organization,x.period,x.description].filter(Boolean).join(' · '),tags:'experience internship education learning '+x.title,anchor:'#experience'})),
+    ...portfolio.certifications.map(x=>({title:x.title,text:x.organization,tags:'credential certificate certifications '+x.title,anchor:'#certifications-section'})),
+    ...(portfolio.notes||[]).map(x=>({title:x.title,text:x.summary,tags:'journal blog notes '+x.category,anchor:'#notes'})),
+    {title:'About '+p.name,text:p.about,tags:'profile about name developer',anchor:'#about'},
+    {title:'Résumé',text:safeURL(p.resume)?'A résumé is available from the profile section.':'A résumé has not been published yet.',tags:'resume résumé cv download',anchor:'#resume-section'},
+    {title:'Contact',text:'Use the contact form to discuss internships, opportunities and projects.',tags:'email contact hire reach opportunities',anchor:'#contact'}
+  ];
+  const words=query.match(/[a-z0-9+#.]+/g)||[];
+  const ignored=new Set(['what','which','who','where','is','the','a','an','has','does','with','using','about','me','tell','for','and','of','in','kiran','can','i','how','to','your','you']);
+  const terms=words.filter(x=>!ignored.has(x));
+  const projectIntent=terms.some(x=>/^projects?$/.test(x));
+  const filtered=records.map(x=>({x,score:terms.reduce((score,t)=>score+(x.title.toLowerCase().includes(t)?5:0)+(x.tags.toLowerCase().includes(t)?3:0)+(x.text.toLowerCase().includes(t)?1:0),0)+(projectIntent&&x.anchor==='#work'?2:0)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+  if(!filtered.length){root.append(node('p','No matching published information. Try a technology, project name, internship or résumé.'));return;}
+  for(const {x} of filtered){const card=node('article','','guide-result');card.append(node('h3',x.title),node('p',x.text.length>350?x.text.slice(0,350)+'…':x.text));const a=node('a','Explore section ↗','text-link');a.href=x.anchor;a.addEventListener('click',()=>guide.close());card.append(a);root.append(card);}
+}
+
+let documentTrigger=null;
+function showDocument(title,raw,trigger){
+  const src=safeURL(raw);if(!src)return;documentTrigger=trigger;
+  $('document-title').textContent=title;
+  const content=$('document-content');content.replaceChildren();
+  if(src.startsWith('/api/media/')){
+    const frame=node('iframe');frame.src=src+'?preview=1';frame.title=title;frame.setAttribute('loading','lazy');content.append(frame);
+  }
+  const a=link('Open file ↗',src,'button secondary');if(a)content.append(a);
+  $('document-dialog').showModal();
+}
+$('document-close').onclick=()=>$('document-dialog').close();
+$('document-dialog').addEventListener('close',()=>{$('document-content').replaceChildren();documentTrigger?.focus();});
+function renderResume(p){
+  const src=safeURL(p.resume);configureLink('resume-file',p.resume);
+  $('resume-summary').textContent=src?'Explore the published résumé for education, skills and project experience.':'A résumé has not been published yet. Explore my projects and skills, or get in touch.';
+  const b=$('resume-preview');b.hidden=!src||!src.startsWith('/api/media/');
+  b.onclick=()=>showDocument('Résumé',p.resume,b);
+  if(src&&!src.startsWith('/api/media/'))$('resume-file').textContent='Open résumé ↗';
+}
