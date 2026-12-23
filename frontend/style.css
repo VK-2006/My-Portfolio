@@ -718,3 +718,17 @@
   .portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form):is(.auto-focus,:focus-within){scale:1.012}
 }
 @media(prefers-reduced-motion:reduce){.portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form):is(.auto-focus,:focus-within){scale:1}}
+
+/* Fit the complete introduction above the fold on typical laptop screens. */
+@media(min-width:801px){
+  .portfolio-page .hero{padding-block:30px 28px}
+  .portfolio-page .hero h1{font-size:clamp(42px,5.3vw,82px);margin-block:12px;line-height:1.02}
+  .portfolio-page .hero-copy .typing-role{font-size:20px;margin-block:8px 10px}
+  .portfolio-page .hero-copy .intro{font-size:clamp(17px,1.25vw,19px);line-height:1.5;max-width:68ch;margin-bottom:0}
+  .portfolio-page .hero-copy .actions{margin-top:16px}
+  .portfolio-page .hero-meta{margin-top:14px}
+  .portfolio-page .project-grid>.project:last-child:nth-child(odd){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:stretch}
+  .portfolio-page .project-grid>.project:last-child:nth-child(odd) .project-art{height:auto;min-height:240px}
+  .portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form):is(.auto-focus,:focus-within){scale:1.025}
+}
+@media(prefers-reduced-motion:reduce){.portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form):is(.auto-focus,:focus-within){scale:1}}
