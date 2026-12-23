@@ -428,9 +428,7 @@
 /* Ultra clarity: high contrast surfaces, clean typography and crisp ambient video. */
 .portfolio-page{--text:#f7fbff;--muted:#d0d9e7;--surface:#101a2b;--surface-2:#162237;--line:#36465c;--purple:#c5b7ff}
 [data-theme=light] .portfolio-page{--text:#122038;--muted:#35465e;--surface:#fff;--surface-2:#eef3fb;--line:#b9c8dc;--purple:#54419d}
-.portfolio-page:not(.reading-focus) .site-video-backdrop video,.portfolio-page:not(.reading-focus) .profile-video{filter:none;transform:none;opacity:1;object-fit:cover}
 .portfolio-page .site-video-scrim{background:linear-gradient(105deg,rgba(2,7,16,.23),rgba(2,7,16,.08) 48%,transparent 80%)}
-[data-theme=light] .portfolio-page:not(.reading-focus) .site-video-scrim{background:linear-gradient(110deg,#f5f8ffed,#eaf1f9b3 60%,#eef3f9c9)}
 .portfolio-page .hero::before,.portfolio-page .hero.spotlight-active::before{opacity:.12}
 .portfolio-page .header{backdrop-filter:none;background:var(--surface)}
 .portfolio-page .hero h1{line-height:1.04;letter-spacing:-.065em;text-shadow:none}
@@ -549,3 +547,56 @@
 }
 @media(max-width:350px){.portfolio-page .nav{gap:4px}.portfolio-page .nav .theme{min-width:64px;padding:0 8px}.portfolio-page.reading-focus .hero h1{font-size:clamp(35px,11vw,44px)}}
 @media(prefers-reduced-motion:reduce){.portfolio-page .hero::before,.portfolio-page .hero.spotlight-active::before{animation:none!important}}
+
+/* Cinematic background restored; neutral white theme with crisp, readable surfaces. */
+.portfolio-page{isolation:isolate}
+.portfolio-page .site-video-backdrop{background:#080e1b;z-index:-1}
+.portfolio-page .site-video-backdrop video{filter:none;opacity:1;transform:none;object-fit:cover;transition:none}
+.portfolio-page .site-video-backdrop .site-video-scrim{background:linear-gradient(105deg,#02071345,#02071310 64%,transparent)}
+/* The hero should blend into the continuous video, not look like a solid panel. */
+.portfolio-page .hero::before,.portfolio-page .hero.spotlight-active::before{
+  inset:0 -12px 0;border-radius:0;opacity:.40;
+  background:radial-gradient(ellipse at 16% 24%,#15597488,transparent 58%),radial-gradient(ellipse at 83% 26%,#5433a87a,transparent 55%),radial-gradient(ellipse at 83% 84%,#77264d58,transparent 58%);
+  background-size:145% 145%;animation:main-aurora 15s ease-in-out infinite alternate;
+}
+.portfolio-page .hero-art.profile-hero{background:linear-gradient(145deg,#12374bbb,#29214bd9 55%,#46243fba)}
+/* Light mode: actual white surfaces, cool muted trails and a consistent indigo accent. */
+[data-theme=light] .portfolio-page{
+  --bg:#f8faff;--surface:#fff;--surface-2:#f0f4fa;--text:#17253b;
+  --muted:#46556c;--line:#d5deea;--purple:#5140ae;--accent:#5243bd;--ink:#fff;
+  --soft-glow:#6b62bf10;--border-glow:#897bd9a0;
+}
+[data-theme=light] .portfolio-page .site-video-backdrop{background:#f8faff}
+[data-theme=light] .portfolio-page .site-video-backdrop video{
+  filter:invert(1) hue-rotate(180deg) saturate(.68) contrast(1.03);opacity:.48;
+}
+[data-theme=light] .portfolio-page .site-video-backdrop .site-video-scrim{background:linear-gradient(105deg,#ffffff85,#ffffff38 65%,#f8faff50)}
+[data-theme=light] .portfolio-page .hero::before,[data-theme=light] .portfolio-page .hero.spotlight-active::before{
+  background:radial-gradient(ellipse at 12% 24%,#d7effc,transparent 56%),radial-gradient(ellipse at 85% 16%,#e3ddfa,transparent 52%);background-size:145% 145%;opacity:.57;
+}
+[data-theme=light] .portfolio-page .header{background:#ffffffef;border-bottom-color:#dbe3ee;box-shadow:0 5px 22px #26385c08;backdrop-filter:none}
+[data-theme=light] .portfolio-page .hero h1 em{background:none;color:#5140ae;-webkit-text-fill-color:#5140ae}
+[data-theme=light] .portfolio-page .hero-art.profile-hero{background:linear-gradient(145deg,#e1f1fd,#e8e5fb 55%,#f3e4f1);border-color:#d5dcec;box-shadow:0 20px 48px #273d7020}
+[data-theme=light] .portfolio-page .hero-profile{background:#fff;color:#17253b;border-color:#d8deeb;box-shadow:0 17px 36px #3e497d15}
+[data-theme=light] .portfolio-page .hero-profile h2{color:#17253b}
+[data-theme=light] .portfolio-page .hero-profile p,[data-theme=light] .portfolio-page .hero-profile-status{color:#46556c}
+[data-theme=light] .portfolio-page .hero-profile-skills span,[data-theme=light] .portfolio-page .chip{background:#eef2fa;color:#273b59;border-color:#d7e0ed}
+[data-theme=light] .portfolio-page .hero-profile-links a:first-child,[data-theme=light] .portfolio-page .button.primary{
+  background:#5243bd;color:#fff;border-color:#5243bd;background-image:none;animation:none;
+}
+[data-theme=light] .portfolio-page .hero-profile-links a:first-child:hover,[data-theme=light] .portfolio-page .button.primary:hover{background:#42339e;color:#fff;box-shadow:0 9px 24px #5243bd30}
+[data-theme=light] .portfolio-page :is(.project,.panel,.skill,.timeline,.overview-item,.engineering,.contact form,.case-item){
+  background:#fff;border-color:#d5deea;box-shadow:0 8px 28px #26385c09;
+}
+[data-theme=light] .portfolio-page :is(.project,.panel,.skill,.timeline,.overview-item,.engineering):hover{border-color:#b5b3e3;box-shadow:0 12px 30px #26385c16}
+[data-theme=light] .portfolio-page :is(.button.secondary,.detail-button,.filter-button,.case-nav-button,.theme,.reading-focus-toggle){background:#fff;color:#253653;border-color:#cbd7e7}
+[data-theme=light] .portfolio-page :is(.filter-button,.reading-focus-toggle)[aria-pressed=true]{background:#5243bd;color:#fff;border-color:#5243bd;box-shadow:0 4px 16px #5243bd20}
+[data-theme=light] .portfolio-page :is(.project-body p,.about p,.skill p,.timeline p,.contact p,.case-item p,.section-intro){color:#46556c}
+[data-theme=light] .portfolio-page :is(input,textarea){background:#f8faff;color:#17253b;border-color:#cbd7e7}
+[data-theme=light] .portfolio-page :is(input,textarea):focus{border-color:#5243bd;box-shadow:0 0 0 3px #5243bd20}
+[data-theme=light] .portfolio-page .project-dialog{background:#fff;color:#17253b}
+[data-theme=light] .portfolio-page .case-nav,[data-theme=light] .portfolio-page .dialog-top{background:#fff}
+[data-theme=light] .portfolio-page .system-step{background:#f1f4fb}
+[data-theme=light] .portfolio-page .back-top{background:#fff;color:#5140ae;border-color:#cbd7e7}
+[data-theme=light] .portfolio-page .typing-caret{box-shadow:none}
+@media(prefers-reduced-motion:reduce){.portfolio-page .site-video-backdrop video{visibility:hidden}.portfolio-page .hero::before,.portfolio-page .hero.spotlight-active::before{animation:none!important}}
