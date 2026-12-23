@@ -263,45 +263,31 @@ if(aboutCard){
 // Keep the copyright year current without requiring a redeploy.
 if($('copyright-year'))$('copyright-year').textContent=String(new Date().getFullYear());
 
-// Reading mode uses real DOM focus, not a visual-only imitation. It never steals focus on scroll.
-function installReadingFocus(){
-  const toggle=$('reading-focus-toggle'),main=$('main');if(!toggle||!main)return;
-  const sections=[...main.querySelectorAll(':scope > section[id]')];
-  let active=false,selected=null,raf=0;
-  function currentSection(){
-    const line=window.innerHeight*.38;
-    return sections.reduce((best,section)=>{
-      const rect=section.getBoundingClientRect();
-      const distance=line<rect.top?rect.top-line:line>rect.bottom?line-rect.bottom:0;
-      return !best||distance<best.distance?{section,distance}:best;
-    },null)?.section;
+// Automatic reading emphasis: highlight the content intersecting the reading band.
+function installAutoFocus(){
+  const main=$('main');if(!main)return;
+  const selector='.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form';
+  let selected=new Set(),pending=0;
+  function update(){
+    pending=0;
+    const top=Math.max($('site-header').getBoundingClientRect().bottom,0);
+    const line=top+(innerHeight-top)*.43;
+    const candidates=[...main.querySelectorAll(selector)].filter(el=>!el.hidden&&el.getClientRects().length).map(el=>{
+      const rect=el.getBoundingClientRect();
+      return {el,rect,distance:line<rect.top?rect.top-line:line>rect.bottom?line-rect.bottom:0};
+    }).filter(({rect})=>rect.bottom>top+8&&rect.top<innerHeight-8);
+    const distance=Math.min(...candidates.map(x=>x.distance));
+    // Focus both cards when a desktop row intersects the reading band.
+    const next=new Set(candidates.filter(x=>x.distance<=distance+12&&x.distance<innerHeight*.22).map(x=>x.el));
+    for(const el of selected)if(!next.has(el))el.classList.remove('auto-focus');
+    for(const el of next)if(!selected.has(el))el.classList.add('auto-focus');
+    selected=next;
   }
-  function mark(section){
-    if(!section||section===selected)return;
-    selected?.classList.remove('reading-active');selected=section;selected.classList.add('reading-active');
-  }
-  function update(){raf=0;if(active)mark(currentSection());}
-  function schedule(){if(active&&!raf)raf=requestAnimationFrame(update);}
-  function setMode(value){
-    const anchor=selected||currentSection();const before=anchor?.getBoundingClientRect().top;
-    active=value;document.body.classList.toggle('reading-focus',active);
-    if(anchor&&Number.isFinite(before)){const delta=anchor.getBoundingClientRect().top-before;if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});}
-    toggle.setAttribute('aria-pressed',String(active));
-    const label=active?'Disable reading focus mode':'Enable reading focus mode';
-    toggle.querySelector('.focus-label').textContent=active?'Exit focus':'Focus';
-    toggle.setAttribute('aria-label',label);toggle.title=label;
-    toggle.querySelector('.focus-symbol').textContent=active?'◉':'◎';
-    if(active){
-      mark(currentSection());
-      const heading=selected?.querySelector('h1,h2,h3')||selected;
-      if(heading){if(!heading.hasAttribute('tabindex'))heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
-    }else{selected?.classList.remove('reading-active');selected=null;toggle.focus({preventScroll:true});}
-  }
-  toggle.addEventListener('click',()=>setMode(!active));
-  window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('resize',schedule,{passive:true});
-  main.addEventListener('focusin',event=>{if(active)mark(event.target.closest('section[id]'));});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&active&&!$('project-dialog')?.open&&!$('navigation')?.classList.contains('open')){event.preventDefault();setMode(false);}});
+  function schedule(){if(!pending)pending=requestAnimationFrame(update);}
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(main,{childList:true,subtree:true});
+  if('ResizeObserver'in window)new ResizeObserver(schedule).observe(main);
+  schedule();
 }
-installReadingFocus();
-
+installAutoFocus();
