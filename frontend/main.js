@@ -85,8 +85,14 @@ function setupCards(root){
 }
 let theme='dark';try{theme=localStorage.getItem('portfolio-theme')==='light'?'light':'dark';}catch{}
 function setTheme(value){document.documentElement.dataset.theme=value;$('theme').textContent=value==='dark'?'☀':'☾';$('theme').setAttribute('aria-label',value==='dark'?'Switch to light theme':'Switch to dark theme');try{localStorage.setItem('portfolio-theme',value);}catch{}}
-setTheme(theme);$('theme').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+setTheme(theme);$('theme').addEventListener('click',()=>{
+  setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+  if(!reduced.matches&&$('theme').animate)$('theme').animate([{scale:'.85',rotate:'-25deg'},{scale:'1.15',rotate:'12deg'},{scale:'1',rotate:'0deg'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'});
+});
 const closeMenu=()=>{$('navigation').classList.remove('open');$('menu').setAttribute('aria-expanded','false');};
+const menuGlyph=node('span','','menu-glyph');menuGlyph.setAttribute('aria-hidden','true');menuGlyph.append(node('i'),node('i'),node('i'));$('menu').append(menuGlyph);
+document.addEventListener('pointerdown',event=>{if($('navigation').classList.contains('open')&&!$('site-header').contains(event.target))closeMenu();},{passive:true});
+window.matchMedia('(min-width:801px)').addEventListener('change',event=>{if(event.matches)closeMenu();});
 $('menu').addEventListener('click',()=>{const open=$('navigation').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(open));});
 $('navigation').addEventListener('click',closeMenu);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('navigation').classList.contains('open')){closeMenu();$('menu').focus();}});
@@ -294,3 +300,33 @@ function installCinematicCore(){
   depth();resize();
 }
 installCinematicCore();
+
+// The changing visual role is decorative: assistive technology reads the
+// existing static profile introduction without repeated announcements.
+function installRoleTyping(){
+  const words=['Full-stack developer','Backend enthusiast','CSE student','Java learner'];
+  const line=node('p','','typing-role');line.setAttribute('aria-hidden','true');
+  const prefix=node('span','I’m a','typing-prefix'),word=node('strong',words[0],'typed-word'),caret=node('span','','typing-caret');
+  line.append(prefix,word,caret);$('intro').before(line);
+  let index=0,count=words[0].length,deleting=false,timer=0,inView=true;
+  function stop(){clearTimeout(timer);timer=0;}
+  function schedule(delay){stop();if(!reduced.matches&&!document.hidden&&inView)timer=setTimeout(tick,delay);}
+  function tick(){
+    if(reduced.matches||document.hidden||!inView)return;
+    const target=words[index];count+=deleting?-1:1;word.textContent=target.slice(0,count);
+    if(!deleting&&count===target.length){deleting=true;schedule(1800);}
+    else if(deleting&&count===0){deleting=false;index=(index+1)%words.length;schedule(220);}
+    else schedule(deleting?40:70);
+  }
+  function sync(){stop();if(reduced.matches){index=0;count=words[0].length;deleting=false;word.textContent=words[0];return;}if(inView&&!document.hidden){deleting=count===words[index].length;schedule(deleting?1500:80);}}
+  if('IntersectionObserver'in window){inView=false;new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;sync();},{threshold:0}).observe(line);}
+  reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);sync();
+}
+installRoleTyping();
+
+// Monogram only, never a generated or unapproved personal photograph.
+const aboutCard=document.querySelector('.about-grid>.about');
+if(aboutCard){
+  const icon=aboutCard.querySelector('.about-icon');
+  if(icon){icon.replaceChildren(node('span','VK','neon-monogram'));icon.classList.add('neon-profile');icon.setAttribute('aria-hidden','true');}
+}
