@@ -600,3 +600,121 @@
 [data-theme=light] .portfolio-page .back-top{background:#fff;color:#5140ae;border-color:#cbd7e7}
 [data-theme=light] .portfolio-page .typing-caret{box-shadow:none}
 @media(prefers-reduced-motion:reduce){.portfolio-page .site-video-backdrop video{visibility:hidden}.portfolio-page .hero::before,.portfolio-page .hero.spotlight-active::before{animation:none!important}}
+
+
+/* Studio edition — warm neutrals, restrained accents, full-width content. */
+.portfolio-page{
+  --bg:#181817;--surface:#232321;--surface-2:#30302d;--line:#464641;
+  --text:#faf9f5;--muted:#d2d0c8;--accent:#e4b36c;--ink:#20190f;
+  --purple:#e7b976;--soft-glow:#e4b36c16;--border-glow:#e4b36c80;
+  --focus-shadow:#e4b36c28;
+}
+[data-theme=light] .portfolio-page{
+  --bg:#faf9f6;--surface:#fff;--surface-2:#f0eeea;--line:#dedbd4;
+  --text:#232321;--muted:#55544f;--accent:#8c4b21;--ink:#fff;
+  --purple:#965327;--soft-glow:#b76e3213;--border-glow:#b76e326b;
+  --focus-shadow:#935b281c;
+}
+.portfolio-page .site-video-backdrop{background:var(--bg)}
+.portfolio-page .site-video-backdrop video{filter:grayscale(1) sepia(.22) brightness(.82);opacity:.86}
+.portfolio-page .site-video-backdrop .site-video-scrim{background:linear-gradient(100deg,#171715b8,#18181736 70%,#18181755)}
+[data-theme=light] .portfolio-page .site-video-backdrop{background:var(--bg)}
+[data-theme=light] .portfolio-page .site-video-backdrop video{filter:grayscale(1) invert(1) sepia(.18);opacity:.38}
+[data-theme=light] .portfolio-page .site-video-backdrop .site-video-scrim{background:linear-gradient(100deg,#faf9f68c,#faf9f625)}
+.portfolio-page .wrap{width:100%;max-width:1600px;padding-inline:clamp(22px,3.3vw,55px)}
+.portfolio-page .header,[data-theme=light] .portfolio-page .header{background:var(--surface);border-color:var(--line);box-shadow:0 4px 20px #0000000b}
+.portfolio-page .nav{grid-template-columns:auto minmax(0,1fr) auto;gap:22px;height:68px}
+.portfolio-page .nav #navigation{gap:clamp(14px,3vw,42px)}
+.portfolio-page .nav a[aria-current=location]{text-shadow:none;color:var(--purple)}
+.portfolio-page .hero{grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);min-height:0;padding-block:clamp(30px,4.2vw,66px) 34px;align-items:center}
+.portfolio-page .hero::before,.portfolio-page .hero.spotlight-active::before,[data-theme=light] .portfolio-page .hero::before,[data-theme=light] .portfolio-page .hero.spotlight-active::before{display:none;background:none}
+.portfolio-page .hero h1{font-size:clamp(48px,6.4vw,104px);letter-spacing:-.065em;margin:18px 0 18px;line-height:1.04}
+.portfolio-page .hero h1 em,[data-theme=light] .portfolio-page .hero h1 em{background:none;color:var(--purple);-webkit-text-fill-color:currentColor;animation:none}
+.portfolio-page .hero-copy .intro{font-size:clamp(17px,1.35vw,21px);max-width:60ch}
+.portfolio-page .hero-meta{margin-top:22px}
+.portfolio-page .hero-art.profile-hero,[data-theme=light] .portfolio-page .hero-art.profile-hero{padding:0;min-height:0;display:block;background:none;border:none;box-shadow:none;overflow:visible}
+.portfolio-page .hero-profile,[data-theme=light] .portfolio-page .hero-profile{
+  width:100%;max-width:none;min-height:0;padding:clamp(26px,3vw,45px) 24px;
+  gap:14px;color:var(--text);border:1px solid var(--line);border-radius:26px;
+  background:radial-gradient(ellipse at 5% 12%,#a56e3029,transparent 65%),radial-gradient(ellipse at 94% 95%,#3b806b25,transparent 55%),var(--surface);
+  box-shadow:0 18px 40px #00000020;animation:none;
+}
+.portfolio-page .hero-profile::before{background:conic-gradient(from var(--light-angle),#b17d44,#edc180,#91a797,#b17d44)}
+.portfolio-page .hero-profile::after{background:linear-gradient(90deg,transparent,#f3d7a526,transparent)}
+.portfolio-page .hero-avatar{background:radial-gradient(circle at 25% 17%,#be9a65,#5b5544 49%,#30352f 95%);border-color:#b9a886;box-shadow:0 0 0 7px #b7956420,0 0 26px #b7956430;animation:none;width:100px;height:100px}
+.portfolio-page .hero-profile h2,[data-theme=light] .portfolio-page .hero-profile h2{color:var(--text);font-size:clamp(30px,3.4vw,48px)}
+.portfolio-page .hero-profile p,.portfolio-page .hero-profile-status,[data-theme=light] .portfolio-page .hero-profile p,[data-theme=light] .portfolio-page .hero-profile-status{color:var(--muted)}
+.portfolio-page .hero-profile p{font-size:16px}
+.portfolio-page :is(.hero-profile-skills span,.chip),[data-theme=light] .portfolio-page :is(.hero-profile-skills span,.chip){background:var(--surface-2);color:var(--muted);border-color:var(--line)}
+.portfolio-page .hero-profile-links a:last-child,[data-theme=light] .portfolio-page .hero-profile-links a:last-child{background:var(--surface);color:var(--text);border-color:var(--line)}
+.portfolio-page .hero-profile-links a:first-child,.portfolio-page .button.primary,[data-theme=light] .portfolio-page .hero-profile-links a:first-child,[data-theme=light] .portfolio-page .button.primary{
+  background-color:var(--accent);color:var(--ink);border-color:var(--accent);background-image:linear-gradient(108deg,transparent 34%,#ffffff57 50%,transparent 65%);background-size:240% 100%;animation:button-light 7s ease-in-out infinite;
+}
+.portfolio-page .hero-profile-links a:first-child:hover,.portfolio-page .button.primary:hover,[data-theme=light] .portfolio-page .hero-profile-links a:first-child:hover,[data-theme=light] .portfolio-page .button.primary:hover{background-color:var(--accent);color:var(--ink);box-shadow:0 9px 22px var(--focus-shadow)}
+.portfolio-page .tech-strip{padding-block:16px;gap:20px}
+.portfolio-page .section{padding-block:clamp(30px,4vw,56px)}
+.portfolio-page #work{padding-top:30px}
+.portfolio-page .section-head{margin-bottom:18px;gap:12px}
+.portfolio-page .section-head h2{font-size:clamp(34px,4.1vw,62px)}
+.portfolio-page .section-intro{max-width:80ch;margin:0 0 16px}
+.portfolio-page .project-controls{margin-bottom:16px}
+.portfolio-page .project-grid{gap:clamp(16px,2vw,28px)}
+.portfolio-page .project-art{height:clamp(170px,17vw,250px)}
+.portfolio-page .project-visual{width:85%;max-width:500px}
+.portfolio-page .project-body{padding:clamp(18px,2vw,30px)}
+.portfolio-page .project-body .actions{padding-top:14px}
+.portfolio-page .project-highlights{margin:12px 0}
+.portfolio-page :is(.project,.panel,.skill,.timeline,.overview-item,.engineering,.contact form,.case-item),[data-theme=light] .portfolio-page :is(.project,.panel,.skill,.timeline,.overview-item,.engineering,.contact form,.case-item){background:var(--surface);border-color:var(--line);box-shadow:0 6px 20px #0000000a}
+.portfolio-page .about-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px}
+.portfolio-page .journey,.portfolio-page .contact{gap:clamp(20px,3vw,42px)}
+.portfolio-page .contact::before,[data-theme=light] .portfolio-page .contact::before{display:none}
+.portfolio-page .contact h2{font-size:clamp(41px,5vw,72px)}
+.portfolio-page .section-head h2::after,.portfolio-page .page-progress span{background-image:linear-gradient(90deg,#b88446,#ecd09e,#8d9b76,#b88446)}
+.portfolio-page .project::before{background:conic-gradient(from var(--light-angle),transparent,#e4b36c, #a1b89b,transparent 140deg)}
+.portfolio-page :is(.button.secondary,.detail-button,.filter-button,.case-nav-button,.theme),[data-theme=light] .portfolio-page :is(.button.secondary,.detail-button,.filter-button,.case-nav-button,.theme){background:var(--surface);color:var(--text);border-color:var(--line)}
+.portfolio-page .filter-button[aria-pressed=true],[data-theme=light] .portfolio-page .filter-button[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent);box-shadow:none}
+.portfolio-page :is(.project-body p,.about p,.skill p,.timeline p,.contact p,.case-item p,.section-intro),[data-theme=light] .portfolio-page :is(.project-body p,.about p,.skill p,.timeline p,.contact p,.case-item p,.section-intro){color:var(--muted)}
+.portfolio-page :is(.button.secondary,.detail-button,.case-nav-button,.filter-button):is(:hover,:focus-visible),.portfolio-page :is(.chip,.hero-profile-skills span):hover{border-color:var(--border-glow);box-shadow:0 0 14px var(--focus-shadow)}
+.portfolio-page :is(.project,.panel,.skill,.timeline,.overview-item,.engineering):is(:hover,:focus-within),[data-theme=light] .portfolio-page :is(.project,.panel,.skill,.timeline,.overview-item,.engineering):is(:hover,:focus-within){border-color:var(--border-glow);box-shadow:0 10px 22px var(--focus-shadow)}
+.portfolio-page .about-icon.neon-profile{background:linear-gradient(145deg,#735b3d,#34362e);color:#fff6e5;box-shadow:0 0 20px var(--focus-shadow)}
+.portfolio-page .neon-profile::before{background:conic-gradient(transparent 18%,#d5a35d 24%,#aec3a8 28%,transparent 36%)}
+.portfolio-page .neon-profile::after{animation:none;box-shadow:0 0 18px var(--focus-shadow);border-color:var(--border-glow)}
+.portfolio-page .neon-monogram{text-shadow:0 0 15px #d5a35d64}
+.portfolio-page .project-dialog,[data-theme=light] .portfolio-page .project-dialog,.portfolio-page .case-nav,[data-theme=light] .portfolio-page .case-nav,.portfolio-page .dialog-top,[data-theme=light] .portfolio-page .dialog-top{background:var(--surface);color:var(--text)}
+.portfolio-page .system-step,[data-theme=light] .portfolio-page .system-step{background:var(--surface-2)}
+.portfolio-page #contact-form :is(input,textarea),[data-theme=light] .portfolio-page #contact-form :is(input,textarea){background:var(--bg);color:var(--text);border-color:var(--line)}
+.portfolio-page #contact-form :is(input,textarea):focus,[data-theme=light] .portfolio-page #contact-form :is(input,textarea):focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--soft-glow)}
+.portfolio-page .back-top,[data-theme=light] .portfolio-page .back-top{background:var(--surface);color:var(--purple);border-color:var(--line)}
+/* Auto focus uses independent scaling; no layout jumps, no text blur, no focus theft. */
+.portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form){
+  scale:1;transform-origin:center;transition:scale .32s ease,box-shadow .3s,border-color .3s,background-color .3s,color .3s;
+}
+.portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form):is(.auto-focus,:focus-within){scale:1.018;filter:none}
+.portfolio-page :is(.hero-profile,.project,.about,.skill,.engineering,.timeline,.contact>form):is(.auto-focus,:focus-within){border-color:var(--border-glow);box-shadow:0 10px 32px var(--focus-shadow)}
+.portfolio-page :is(.section-head,.hero-copy,.contact>div).auto-focus :is(h1,h2){text-shadow:0 0 24px var(--soft-glow)}
+@media(max-width:1000px){.portfolio-page .hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:25px}.portfolio-page .hero h1{font-size:clamp(40px,6.9vw,76px)}}
+@media(max-width:800px){
+  .portfolio-page .wrap{padding-inline:20px}
+  .portfolio-page .nav{grid-template-columns:minmax(0,1fr) auto auto;gap:8px;height:64px}
+  .portfolio-page .nav nav{top:64px}
+  .portfolio-page .hero{grid-template-columns:minmax(0,1fr);gap:22px;padding-block:26px 20px}
+  .portfolio-page .hero h1{font-size:clamp(43px,10vw,76px)}
+  .portfolio-page .about-grid{grid-template-columns:minmax(0,1fr)}
+  .portfolio-page .section{padding-block:34px}
+  .portfolio-page .hero-profile{padding:25px 16px}
+  .portfolio-page .hero-profile h2{font-size:34px}
+  .portfolio-page .tech-strip{gap:9px}
+}
+@media(max-width:520px){
+  .portfolio-page .wrap{padding-inline:15px}
+  .portfolio-page .hero h1{font-size:clamp(39px,11.4vw,58px)}
+  .portfolio-page .nav .brand{font-size:22px}
+  .portfolio-page .nav .theme{min-width:64px;padding-inline:9px}
+  .portfolio-page .hero-avatar{width:82px;height:82px}
+  .portfolio-page .project-art{height:200px}
+  .portfolio-page .section-head{align-items:flex-start;gap:8px}
+  .portfolio-page .footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+  .portfolio-page .copyright{order:3;flex-basis:100%;text-align:left}
+  .portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form):is(.auto-focus,:focus-within){scale:1.012}
+}
+@media(prefers-reduced-motion:reduce){.portfolio-page :is(.hero-copy,.hero-profile,.section-head,.project,.about,.skill,.engineering,.timeline,.contact>div,.contact>form):is(.auto-focus,:focus-within){scale:1}}
