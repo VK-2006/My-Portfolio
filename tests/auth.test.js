@@ -11,8 +11,9 @@ process.env.ADMIN_PASSWORD='temporary-test-password';
 process.env.JWT_SECRET=randomBytes(32).toString('hex');
 process.env.NODE_ENV='test';
 const {default:app}=await import('../backend/server.js');
-const {Portfolio,Session,Rate}=mongoose.models;
+const {Portfolio,Session,Rate,Audit}=mongoose.models;
 mongoose.connect=async()=>mongoose;
+Audit.create=async()=>({});
 Portfolio.updateOne=async()=>({});
 Portfolio.findById=()=>({lean:async()=>({data:{profile:{name:'Test'}}})});
 Rate.findOneAndUpdate=async()=>({count:1});
@@ -36,10 +37,12 @@ function req(path,{method='GET',token,cookie,body}={}){
 const login=(email,password)=>req('/api/auth/login',{method:'POST',body:{email,password}});
 const cookieOf=r=>r.headers.get('set-cookie').split(';')[0];
 test('admin routes reject unauthenticated, invalid, and pre-upgrade access',async()=>{
-  for(const path of ['/api/auth/me','/api/admin/portfolio','/api/admin/messages','/api/admin/analytics','/api/admin/media']){
+  for(const path of ['/api/auth/me','/api/admin/portfolio','/api/admin/messages','/api/admin/analytics','/api/admin/media','/api/admin/sessions','/api/admin/activity','/api/admin/draft']){
     assert.equal((await req(path)).status,401);
   }
   assert.equal((await req('/api/admin/portfolio',{method:'PUT',body:{}})).status,401);
+  assert.equal((await req('/api/admin/draft',{method:'PUT',body:{}})).status,401);
+  assert.equal((await req('/api/admin/sessions/'+new mongoose.Types.ObjectId(),{method:'DELETE'})).status,401);
   const old=jwt.sign({sid:new mongoose.Types.ObjectId().toString()},process.env.JWT_SECRET,{subject:'admin',issuer:'kiran-portfolio',expiresIn:'15m'});
   assert.equal((await req('/api/auth/me',{token:old})).status,401);
   for(const [email,password] of [['invalid','temporary-test-password'],['other@example.test','temporary-test-password'],['admin@example.test','wrong-password-value'],['admin@example.test',''],['admin@example.test',{}],['admin@example.test','a'.repeat(73)]]){
