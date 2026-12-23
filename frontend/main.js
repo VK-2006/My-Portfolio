@@ -182,3 +182,115 @@ reduced.addEventListener('change',()=>{if(reduced.matches){dismissLoader();for(c
 updateScroll();
 load();
 try{const today=new Date().toISOString().slice(0,10);if(sessionStorage.getItem('portfolio-visit')!==today){fetch('/api/visit',{method:'POST',keepalive:true}).then(r=>{if(r.ok)sessionStorage.setItem('portfolio-visit',today);}).catch(()=>{});}}catch{}
+
+// Original cinematic developer core: perspective-projected chrome geometry,
+// electric filaments and scroll/pointer depth. No external assets or libraries.
+function installCinematicCore(){
+  const art=hero.querySelector('.hero-art');
+  if(!art||!('IntersectionObserver' in window))return;
+  const canvas=node('canvas','','cinematic-core');canvas.setAttribute('aria-hidden','true');
+  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return;
+  art.prepend(canvas);
+  const TAU=Math.PI*2,N=54,M=9;
+  const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s);
+  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const unit=a=>mul(a,1/(Math.hypot(...a)||1));
+  const center=t=>[(1.37+.53*Math.cos(3*t))*Math.cos(2*t),(1.37+.53*Math.cos(3*t))*Math.sin(2*t),.57*Math.sin(3*t)];
+  const vertices=[];
+  for(let i=0;i<N;i++){
+    const t=i*TAU/N,c=center(t),tangent=unit(sub(center(t+.003),center(t-.003)));
+    const normal=unit(cross(tangent,[0,0,1])),binormal=unit(cross(tangent,normal));
+    for(let j=0;j<M;j++){
+      const phi=j*TAU/M,d=.30+.045*Math.cos(3*t);
+      vertices.push(add(c,add(mul(normal,d*Math.cos(phi)),mul(binormal,d*Math.sin(phi)))));
+    }
+  }
+  const faces=[];
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){
+    const ids=[i*M+j,((i+1)%N)*M+j,((i+1)%N)*M+(j+1)%M,i*M+(j+1)%M];
+    let normal=unit(cross(sub(vertices[ids[1]],vertices[ids[0]]),sub(vertices[ids[3]],vertices[ids[0]])));
+    const mid=mul(ids.reduce((p,id)=>add(p,vertices[id]),[0,0,0]),.25);
+    if(dot(normal,sub(mid,center((i+.5)*TAU/N)))<0)normal=mul(normal,-1);
+    faces.push({ids,normal});
+  }
+  let width=0,height=0,dpr=1,visible=false,frame=0,last=0,phase=0,elapsed=0,mouseX=0,mouseY=0,tx=0,ty=0,scrollDepth=0;
+  const stars=Array.from({length:48},(_,i)=>({x:((i*73+17)%97)/97,y:((i*41+9)%101)/101,r:.4+(i%4)*.23,p:i*.91}));
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const rotate=(v,ax,ay,az)=>{
+    let [x,y,z]=v;const c=Math.cos(ay),s=Math.sin(ay);[x,z]=[x*c+z*s,-x*s+z*c];
+    const p=Math.cos(ax),q=Math.sin(ax);[y,z]=[y*p-z*q,y*q+z*p];
+    const r=Math.cos(az),u=Math.sin(az);return [x*r-y*u,x*u+y*r,z];
+  };
+  function filament(start,end,seed,time,alpha=.8){
+    const points=[start];const dx=end[0]-start[0],dy=end[1]-start[1],len=Math.hypot(dx,dy)||1;
+    for(let i=1;i<13;i++){
+      const t=i/13,n=(Math.sin(i*2.41+seed+time*13)*.65+Math.sin(i*5.7+seed*2-time*9)*.35)*Math.sin(t*Math.PI)*len*.12;
+      points.push([start[0]+dx*t-dy/len*n,start[1]+dy*t+dx/len*n]);
+    }
+    points.push(end);ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    ctx.strokeStyle='rgba(36,111,255,'+alpha*.31+')';ctx.lineWidth=7;ctx.shadowColor='#276bff';ctx.shadowBlur=14;ctx.stroke();
+    ctx.lineWidth=1.25;ctx.strokeStyle='rgba(156,221,255,'+alpha+')';ctx.shadowBlur=4;ctx.stroke();ctx.shadowBlur=0;
+    return points;
+  }
+  function draw(time=0,still=false){
+    if(!width||!height)return;
+    const dt=last?Math.min(.08,(time-last)/1000):0;last=time;
+    if(!still){elapsed+=dt;phase+=dt*.56;mouseX+=(tx-mouseX)*.095;mouseY+=(ty-mouseY)*.095;}
+    const t=still?0:elapsed,depth=still?0:scrollDepth;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+    const cx=width*.5+mouseX*9,cy=height*.46+mouseY*8-depth*25;
+    const size=Math.min(width,height)*.119*(1+depth*.12);
+    const glow=ctx.createRadialGradient(cx,cy,8,cx,cy,Math.min(width,height)*.48);
+    glow.addColorStop(0,'rgba(51,97,214,.25)');glow.addColorStop(.48,'rgba(27,58,146,.13)');glow.addColorStop(1,'rgba(2,7,20,0)');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
+    for(const star of stars){ctx.beginPath();ctx.fillStyle='rgba(168,202,255,'+(.18+.32*(.5+.5*Math.sin(t*.85+star.p)))+')';ctx.arc(star.x*width,star.y*height,star.r,0,TAU);ctx.fill();}
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(-.33+mouseX*.09);
+    for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(0,0,size*(2.55+k*.17),size*(1.22+k*.11),k*.32,0,TAU);ctx.strokeStyle=k===1?'rgba(119,179,255,.26)':'rgba(72,129,233,.13)';ctx.lineWidth=.8;ctx.stroke();}
+    ctx.restore();
+    // Electric arcs are tied to the core, so the composition responds to depth.
+    for(let k=0;k<3;k++){
+      const a=k*TAU/3+t*.13,edge=[cx+Math.cos(a)*size*3.65,cy+Math.sin(a)*size*2.65],inner=[cx+Math.cos(a+.28)*size*1.65,cy+Math.sin(a+.28)*size*1.28];
+      const energy=.5+.3*Math.sin(t*2.2+k*2);
+      const pts=filament(edge,inner,k*4.61,t,energy);
+      if(k===1)filament(pts[5],[pts[5][0]-size*.55,pts[5][1]-size*.85],10,t,.32);
+    }
+    const ax=.68+mouseY*.32+depth*.6,ay=phase+mouseX*.55+depth*1.15,az=-.35+Math.sin(t*.43)*.12;
+    const rotated=vertices.map(v=>rotate(v,ax,ay,az));
+    const screen=rotated.map(([x,y,z])=>{const p=5.8/(5.8-z);return [cx+x*size*p,cy+y*size*p,z];});
+    const light=unit([-.55,-.8,1]),edgeLight=unit([.9,.15,-.3]),halfLight=unit(add(light,[0,0,1]));
+    const ordered=faces.map(f=>({f,z:f.ids.reduce((sum,id)=>sum+rotated[id][2],0)/4})).sort((a,b)=>a.z-b.z);
+    for(const {f} of ordered){
+      const n=rotate(f.normal,ax,ay,az),diff=Math.max(0,dot(n,light)),rim=Math.max(0,dot(n,edgeLight));
+      const spec=Math.pow(Math.max(0,dot(n,halfLight)),11),stripe=.5+.5*Math.cos(n[1]*10+n[0]*6);
+      const shade=clamp(25+diff*111+spec*105+stripe*23+rim*20,20,238);
+      ctx.beginPath();f.ids.forEach((id,i)=>{const [x,y]=screen[id];i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();
+      ctx.fillStyle='rgb('+Math.round(shade*.75)+','+Math.round(shade*.91)+','+Math.round(Math.min(255,shade*1.12+rim*30))+')';ctx.fill();
+      ctx.strokeStyle='rgba(130,180,255,'+(0.08+spec*.18)+')';ctx.lineWidth=.45;ctx.stroke();
+    }
+    // Small orbit highlights make the shape readable even on narrow screens.
+    for(let k=0;k<2;k++){const a=t*.82+k*Math.PI;const x=cx+Math.cos(a)*size*2.85,y=cy+Math.sin(a)*size*1.3;ctx.beginPath();ctx.fillStyle='#9ee7ff';ctx.shadowColor='#368eff';ctx.shadowBlur=13;ctx.arc(x,y,2.2,0,TAU);ctx.fill();ctx.shadowBlur=0;}
+  }
+  function resize(){
+    const r=art.getBoundingClientRect();width=Math.max(1,r.width);height=Math.max(1,r.height);dpr=Math.min(1.5,devicePixelRatio||1);
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);draw(performance.now(),reduced.matches);art.classList.add('cinematic-ready');
+  }
+  function loop(now){
+    frame=0;if(!visible||document.hidden||reduced.matches)return;
+    if(!last||now-last>=31){draw(now);if(!art.classList.contains('cinematic-ready'))art.classList.add('cinematic-ready');}
+    frame=requestAnimationFrame(loop);
+  }
+  function sync(){
+    if(frame){cancelAnimationFrame(frame);frame=0;}last=0;
+    if(reduced.matches){mouseX=mouseY=tx=ty=0;draw(performance.now(),true);}
+    else if(visible&&!document.hidden)frame=requestAnimationFrame(loop);
+  }
+  function depth(){scrollDepth=clamp(scrollY/Math.max(innerHeight,1),0,1);}
+  art.addEventListener('pointermove',event=>{if(reduced.matches||!finePointer.matches)return;const r=art.getBoundingClientRect();tx=clamp((event.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((event.clientY-r.top)/r.height*2-1,-1,1);},{passive:true});
+  art.addEventListener('pointerleave',()=>{tx=ty=0;});
+  if('ResizeObserver'in window)new ResizeObserver(resize).observe(art);else addEventListener('resize',resize,{passive:true});
+  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:0});observer.observe(art);
+  addEventListener('scroll',depth,{passive:true});document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
+  depth();resize();
+}
+installCinematicCore();
