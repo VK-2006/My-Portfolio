@@ -209,3 +209,27 @@
 @media(max-width:800px){.portfolio-overview{gap:8px}.overview-item{padding:15px 11px;gap:6px;flex-direction:column}.overview-label{font-size:11px}.scroll-cue{margin:0 auto 18px}.system-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.system-step:nth-child(2)::after{content:none}}
 @media(max-width:380px){.overview-item{padding:13px 9px}.overview-arrow{right:6px;top:6px}.overview-number{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.scroll-cue-arrow,.click-ripple{animation:none!important}.click-ripple{display:none}.overview-item:hover,.system-step:hover,.overview-item:hover .overview-arrow,.portfolio-page .art-grid{translate:none!important}.portfolio-page .section-head h2::after{transform:none!important}}
+
+/* Cinematic electric scene, original 3D-inspired procedural art. */
+.portfolio-page .hero-art.cinematic-ready{background:radial-gradient(ellipse at 50% 42%,#0a2147 0%,#060d22 43%,#03050d 75%);border-color:#45649b70;box-shadow:0 22px 75px #080e2450,inset 0 0 40px #06142f}
+.cinematic-core{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+.cinematic-ready .orb{visibility:hidden}
+.cinematic-ready .art-grid{background:radial-gradient(ellipse at 50% 42%,#275de11c,transparent 62%)}
+.cinematic-ready::before{opacity:.55;mask-image:radial-gradient(ellipse at center,#000,transparent 80%)}
+.cinematic-ready .art-header{color:#c6dbff}
+.cinematic-ready .art-cross{color:#9edbff;text-shadow:0 0 14px #518bff}
+.cinematic-ready .float-tag{background:#07152dbb;border-color:#5685d488;box-shadow:0 0 25px #346aff26,0 10px 24px #02091489}
+.cinematic-ready .float-tag b{color:#97d9ff}
+.cinematic-ready .float-tag small{color:#ccdef9}
+.cinematic-ready .art-label{background:linear-gradient(transparent,#02050ded 75%);text-shadow:0 2px 12px #01040b}
+.cinematic-ready .art-label small{color:#bacdf0}
+.cinematic-ready .tag-api{top:24%;left:6%}.cinematic-ready .tag-db{right:5%;bottom:23%}
+.portfolio-page .project.motion-visible .project-art{animation:cinema-wipe .9s cubic-bezier(.16,.78,.18,1) var(--motion-delay,0ms) backwards}
+@keyframes cinema-wipe{from{clip-path:inset(12% 8% 11% 8% round 22px);filter:brightness(.48) saturate(.65)}to{clip-path:inset(0 0 0 0 round 0px);filter:brightness(1) saturate(1)}}
+.portfolio-page .section-head.motion-visible h2{animation:cinema-title .85s cubic-bezier(.2,.78,.24,1) backwards}
+@keyframes cinema-title{from{clip-path:inset(0 0 100% 0);opacity:.2;translate:0 12px}to{clip-path:inset(0);opacity:1;translate:0 0}}
+.portfolio-page .contact{position:relative;isolation:isolate}
+.portfolio-page .contact::before{content:"";position:absolute;z-index:-1;inset:5% -15px;pointer-events:none;background:radial-gradient(ellipse at 18% 65%,#3058d21f,transparent 48%);opacity:.8}
+[data-theme=light] .portfolio-page .contact::before{background:radial-gradient(ellipse at 18% 65%,#6a87de21,transparent 48%)}
+@media(max-width:520px){.cinematic-ready .tag-api{top:25%;left:4%}.cinematic-ready .tag-db{bottom:25%;right:4%}.cinematic-ready .float-tag{backdrop-filter:blur(6px)}}
+@media(prefers-reduced-motion:reduce){.portfolio-page .project.motion-visible .project-art,.portfolio-page .section-head.motion-visible h2{animation:none!important;clip-path:none!important;filter:none!important}.cinematic-ready .float-tag,.cinematic-ready .art-cross{animation:none!important}}
