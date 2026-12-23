@@ -1,0 +1,1 @@
+(()=>{try{const saved=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=saved==='dark'||saved==='light'?saved:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if(localStorage.getItem('portfolio-motion')==='reduced')document.documentElement.classList.add('motion-reduced');}catch{}})();
