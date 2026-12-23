@@ -1,27 +1,51 @@
 const $=id=>document.getElementById(id);
 const fields={profile:['name','role','intro','about','location','github','linkedin','resume','photo'],projects:['name','category','description','overview','problem','features','workflow','systemFlow','architecture','dataModel','engineering','learning','limitations','stack','demo','repository','image'],skills:['category','items'],education:['title','organization','period','description'],experience:['title','organization','period','description'],certifications:['title','organization','url']};
-let token='',data=null,section='profile',dirty=false,pending=false,refreshing=null;
+let token='',data=null,section='profile',dirty=false,pending=false,refreshing=null,epoch=0;
 const status=text=>$('status').textContent=text;
 function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}
 function label(key){return key.charAt(0).toUpperCase()+key.slice(1);}
+function lock(message){
+  epoch++;token='';data=null;dirty=false;section='profile';
+  $('dashboard').hidden=true;$('editor').replaceChildren();$('tabs').replaceChildren();
+  $('login').hidden=false;
+  if(message)status(message);
+}
 async function request(path,options={},retry=true){
+  if(options.auth&&!token)throw Error('Sign in required.');
+  const requestEpoch=epoch;
   const headers={'Content-Type':'application/json',...(options.auth?{Authorization:'Bearer '+token}:{})};
-  const r=await fetch(path,{method:options.method||'GET',headers,credentials:'same-origin',...(options.body?{body:JSON.stringify(options.body)}:{})});
+  const r=await fetch(path,{method:options.method||'GET',headers,credentials:'same-origin',cache:'no-store',...(options.body?{body:JSON.stringify(options.body)}:{})});
+  if(requestEpoch!==epoch)throw Error('Session ended. Sign in again.');
   if(r.status===401&&options.auth&&retry){await refresh();return request(path,options,false);}
+  if(r.status===401&&options.auth){lock('Session expired. Sign in again.');throw Error('Session expired. Sign in again.');}
   let json;try{json=await r.json();}catch{throw Error('Server unavailable.');}
   if(!r.ok)throw Error(json.error||'Request failed.');return json;
 }
-async function refresh(){if(!refreshing)refreshing=request('/api/auth/refresh',{method:'POST'}).then(result=>{token=result.accessToken;}).finally(()=>{refreshing=null;});return refreshing;}
+async function refresh(){
+  if(!token)throw Error('Sign in required.');
+  if(!refreshing){
+    const current=epoch;
+    refreshing=(async()=>{
+      const r=await fetch('/api/auth/refresh',{method:'POST',headers:{Authorization:'Bearer '+token},credentials:'same-origin',cache:'no-store'});
+      if(current!==epoch)throw Error('Session ended.');
+      if(!r.ok){if(r.status===401)lock('Session expired. Sign in again.');throw Error('Unable to verify session. Sign in again.');}
+      const result=await r.json();if(typeof result.accessToken!=='string'||!result.accessToken){lock('Invalid session. Sign in again.');throw Error('Invalid session.');}
+      token=result.accessToken;
+    })().finally(()=>{refreshing=null;});
+  }
+  return refreshing;
+}
 async function upload(file,retry=true){
   if(file.size>2*1024*1024)throw Error('Choose a file up to 2 MB.');
   if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type))throw Error('Choose JPG, PNG, WebP or PDF.');
   const r=await fetch('/api/admin/media',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':file.type,'X-File-Name':encodeURIComponent(file.name)},body:file});
   if(r.status===401&&retry){await refresh();return upload(file,false);}
+  if(r.status===401){lock('Session expired. Sign in again.');throw Error('Session expired. Sign in again.');}
   const result=await r.json();if(!r.ok)throw Error(result.error||'Upload failed.');return result;
 }
-async function enter(){data=await request('/api/portfolio');
+async function enter(){const current=epoch;data=await request('/api/admin/portfolio',{auth:true});
   try{const r=await fetch('/content.json');if(r.ok){const seed=await r.json();for(const item of data.projects){const defaults=seed.projects.find(p=>p.name===item.name);for(const key of ["overview","features","architecture","learning","problem","workflow","systemFlow","dataModel","engineering","limitations"])if(item[key]===undefined)item[key]=defaults?.[key]||'';}}}catch{}
-$('login').hidden=true;$('dashboard').hidden=false;renderTabs();await render();}
+if(current!==epoch||!token)throw Error('Session ended. Sign in again.');$('login').hidden=true;$('dashboard').hidden=false;renderTabs();await render();}
 function renderTabs(){const container=$('tabs');container.replaceChildren();for(const key of [...Object.keys(fields),'messages','analytics','media']){const b=el('button',label(key),'button secondary');b.type='button';b.classList.toggle('active',key===section);b.setAttribute('aria-pressed',String(key===section));b.addEventListener('click',async()=>{section=key;renderTabs();await render();});container.append(b);}}
 async function render(){
   $('section-title').textContent=label(section);const root=$('editor');root.replaceChildren();$('add').hidden=!fields[section]||section==='profile';
@@ -51,8 +75,13 @@ async function render(){
       if(['photo','image','resume','url'].includes(field)){const file=el('input');file.type='file';file.accept=['photo','image'].includes(field)?'image/jpeg,image/png,image/webp':'application/pdf,image/jpeg,image/png,image/webp';const hint=el('label','Upload public file (max 2 MB)');hint.append(file);file.addEventListener('change',async()=>{if(!file.files[0])return;file.disabled=true;try{const item=await upload(file.files[0]);record[field]=item.url;input.value=item.url;dirty=true;status('File uploaded publicly. Publish changes to display it.');}catch(e){status(e.message);}finally{file.disabled=false;}});card.append(hint);}}if(section!=='profile'){const b=el('button','Remove item','button secondary danger');b.addEventListener('click',()=>{data[section].splice(index,1);dirty=true;status('Unpublished changes.');render();});card.append(b);}root.append(card);});
 }
 $('add').addEventListener('click',()=>{if(fields[section]&&section!=='profile'){data[section].push(Object.fromEntries(fields[section].map(key=>[key,''])));dirty=true;status('Unpublished changes.');render();}});
-$('login').addEventListener('submit',async event=>{event.preventDefault();if(pending)return;pending=true;const form=event.currentTarget;const button=form.querySelector('button');button.disabled=true;try{const result=await request('/api/auth/login',{method:'POST',body:Object.fromEntries(new FormData(form))});token=result.accessToken;form.reset();await enter();status('Signed in.');}catch(e){status(e.message);}finally{pending=false;button.disabled=false;}});
+$('login').addEventListener('submit',async event=>{event.preventDefault();if(pending)return;pending=true;const form=event.currentTarget;const button=form.querySelector('button');button.disabled=true;try{const result=await request('/api/auth/login',{method:'POST',body:Object.fromEntries(new FormData(form))});if(typeof result.accessToken!=='string'||!result.accessToken)throw Error('Server did not validate login.');token=result.accessToken;await enter();form.reset();status('Signed in.');}catch(e){lock(e.message);form.elements.password.value='';}finally{pending=false;button.disabled=false;}});
 $('save').addEventListener('click',async()=>{if(pending)return;pending=true;$('save').disabled=true;try{data=await request('/api/admin/portfolio',{method:'PUT',auth:true,body:data});dirty=false;status('Changes published.');await render();}catch(e){status(e.message);}finally{pending=false;$('save').disabled=false;}});
-$('logout').addEventListener('click',async()=>{if(dirty&&!confirm('Discard unpublished changes and sign out?'))return;try{await request('/api/auth/logout',{method:'POST'});token='';data=null;dirty=false;$('dashboard').hidden=true;$('login').hidden=false;status('Signed out.');}catch(e){status(e.message);}});
+$('logout').addEventListener('click',async()=>{if(dirty&&!confirm('Discard unpublished changes and sign out?'))return;try{await request('/api/auth/logout',{method:'POST',auth:true},false);lock('Signed out.');}catch(e){status(e.message);}});
 window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
-try{await refresh();await enter();}catch{}
+// Never auto-sign in using an existing refresh cookie. A fresh login is required.
+lock('Enter your admin email and password.');
+async function verifySession(){if(!token||$('dashboard').hidden)return;try{await request('/api/auth/me',{auth:true});}catch(e){if(token)lock('Session could not be verified. Sign in again.');}}
+setInterval(verifySession,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifySession();});
+
