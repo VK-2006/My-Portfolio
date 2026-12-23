@@ -292,3 +292,43 @@ if(aboutCard){
 
 // Keep the copyright year current without requiring a redeploy.
 if($('copyright-year'))$('copyright-year').textContent=String(new Date().getFullYear());
+
+// Reading mode uses real DOM focus, not a visual-only imitation. It never steals focus on scroll.
+function installReadingFocus(){
+  const toggle=$('reading-focus-toggle'),main=$('main');if(!toggle||!main)return;
+  const sections=[...main.querySelectorAll(':scope > section[id]')];
+  let active=false,selected=null,raf=0;
+  function currentSection(){
+    const line=window.innerHeight*.38;
+    return sections.reduce((best,section)=>{
+      const rect=section.getBoundingClientRect();
+      const distance=line<rect.top?rect.top-line:line>rect.bottom?line-rect.bottom:0;
+      return !best||distance<best.distance?{section,distance}:best;
+    },null)?.section;
+  }
+  function mark(section){
+    if(!section||section===selected)return;
+    selected?.classList.remove('reading-active');selected=section;selected.classList.add('reading-active');
+  }
+  function update(){raf=0;if(active)mark(currentSection());}
+  function schedule(){if(active&&!raf)raf=requestAnimationFrame(update);}
+  function setMode(value){
+    active=value;document.body.classList.toggle('reading-focus',active);
+    toggle.setAttribute('aria-pressed',String(active));
+    const label=active?'Disable reading focus mode':'Enable reading focus mode';
+    toggle.setAttribute('aria-label',label);toggle.title=label;
+    toggle.querySelector('.focus-symbol').textContent=active?'◉':'◎';
+    if(active){
+      mark(currentSection());
+      const heading=selected?.querySelector('h1,h2,h3')||selected;
+      if(heading){if(!heading.hasAttribute('tabindex'))heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});}
+    }else{selected?.classList.remove('reading-active');selected=null;toggle.focus({preventScroll:true});}
+  }
+  toggle.addEventListener('click',()=>setMode(!active));
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  main.addEventListener('focusin',event=>{if(active)mark(event.target.closest('section[id]'));});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&active&&!$('project-dialog')?.open&&!$('navigation')?.classList.contains('open')){event.preventDefault();setMode(false);}});
+}
+installReadingFocus();
+
