@@ -404,3 +404,35 @@
 
 /* Keep the hero spotlight inside the narrower mobile gutters. */
 @media(max-width:520px){.portfolio-page .hero::before{inset:0 -12px 0}.portfolio-page #main{overflow-x:clip}}
+
+/* Clarity is the default. Reading focus blurs only the decorative video, never text. */
+.site-video-backdrop video,.profile-video{filter:none;opacity:1;image-rendering:auto;transform:none}
+.site-video-scrim{background:linear-gradient(105deg,rgba(2,7,20,.44) 0%,rgba(2,7,20,.20) 55%,rgba(2,7,20,.09) 100%)}
+[data-theme=light] .site-video-backdrop video{filter:none;opacity:.80}
+[data-theme=light] .site-video-scrim{background:linear-gradient(110deg,rgba(247,248,255,.92),rgba(237,243,255,.77) 60%,rgba(245,247,255,.85))}
+.profile-video-shade{background:linear-gradient(135deg,#050b1619,#02051015)}
+.hero-profile{backdrop-filter:none;background:linear-gradient(135deg,#09132bd9,#080c1ac2)}
+.reading-focus-toggle{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 12px;border-radius:100px;background:var(--surface);border:1px solid var(--line);font-weight:650;font-size:12px;color:var(--text);cursor:pointer;white-space:nowrap}
+.reading-focus-toggle:hover,.reading-focus-toggle:focus-visible{border-color:#a0c8ff;box-shadow:0 0 18px #8fb8ff40}
+.reading-focus-toggle[aria-pressed=true]{background:#c3d8ff;color:#121e3d;border-color:#b7d9ff;box-shadow:0 0 18px #93b8ff69}
+.focus-symbol{font-size:19px;line-height:1}
+.portfolio-page .nav{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.portfolio-page .site-video-backdrop video,.profile-video{transition:filter .35s ease,transform .35s ease,opacity .35s ease}
+.portfolio-page.reading-focus .site-video-backdrop video{filter:blur(9px);transform:scale(1.035);opacity:.65}
+.portfolio-page.reading-focus .profile-video{filter:blur(6px);transform:scale(1.025);opacity:.72}
+.portfolio-page.reading-focus .site-video-scrim{background:rgba(3,7,18,.78)}
+[data-theme=light] .portfolio-page.reading-focus .site-video-scrim{background:rgba(245,248,255,.94)}
+.portfolio-page.reading-focus .hero-profile{backdrop-filter:blur(7px)}
+.portfolio-page.reading-focus .reading-active{border-radius:20px;box-shadow:0 0 0 1px color-mix(in srgb,var(--purple) 40%,transparent);background:linear-gradient(125deg,color-mix(in srgb,var(--bg) 37%,transparent),transparent 70%)}
+.portfolio-page.reading-focus :is(.hero-copy,.section-head,.project-body,.case-section,.about,.skill,.timeline,.contact,footer){filter:none;opacity:1}
+.portfolio-page.reading-focus :is(h1,h2,h3)[tabindex="-1"]:focus{outline:2px solid var(--purple);outline-offset:6px;border-radius:3px}
+.portfolio-page.reading-focus :is(.project,.skill,.timeline,.panel,.case-item){border-color:color-mix(in srgb,var(--purple) 23%,var(--line))}
+.portfolio-page.reading-focus :is(.hero-profile,.project-dialog,.case-item,.project){box-shadow:0 14px 36px #0002}
+.portfolio-page.reading-focus :is(.hero-avatar,.hero-profile h2,.hero h1 em,.button.primary,.section-head h2::after,.page-progress span){animation-play-state:paused!important}
+.portfolio-page.reading-focus .hero-profile::before,.portfolio-page.reading-focus .hero-profile::after,.portfolio-page.reading-focus .project::before,.portfolio-page.reading-focus .project-art::after{animation-play-state:paused!important}
+.portfolio-page.reading-focus .interactive-card:hover{transform:none}
+.portfolio-page :is(.reading-focus-toggle,.button,.filter-button,.case-nav-button,.theme,.motion-toggle):focus-visible{outline:2px solid var(--purple);outline-offset:4px}
+@media(max-width:800px){.portfolio-page .nav{grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:7px}.reading-focus-toggle{width:42px;min-width:42px;padding:0;justify-self:end}.focus-label{display:none}.site-video-scrim{background:linear-gradient(120deg,rgba(2,7,20,.48),rgba(2,7,20,.18) 65%,rgba(2,7,20,.29))}[data-theme=light] .site-video-scrim{background:rgba(245,247,255,.88)}}
+@media(max-width:520px){.portfolio-page .nav{gap:5px}.reading-focus-toggle{width:40px;min-width:40px;min-height:40px}.portfolio-page .nav .brand{font-size:22px}}
+@media(max-width:350px){.portfolio-page .nav{gap:4px}.portfolio-page .nav .brand{font-size:19px}.portfolio-page .nav .menu{padding-inline:8px;min-width:34px;font-size:0;gap:0}.portfolio-page .nav .menu-glyph{margin:0}.portfolio-page .nav .theme,.portfolio-page .nav .motion-toggle,.reading-focus-toggle{width:34px;min-width:34px;min-height:34px;height:34px}.focus-symbol{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.site-video-backdrop video,.profile-video{transition:none!important}}
