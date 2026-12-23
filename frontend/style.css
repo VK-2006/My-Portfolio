@@ -814,3 +814,11 @@
   .portfolio-page .auto-focus{outline:1px solid Highlight}
 }
 
+
+/* Avoid small-input automatic zoom on touch browsers; keep text readable. */
+@media(max-width:800px){
+  .portfolio-page #contact-form :is(input,textarea){font-size:16px;line-height:1.5}
+  .portfolio-page #contact-form label{font-size:14px}
+  .portfolio-page #contact-form button{min-height:44px}
+  .portfolio-page .hero-profile-skills span,.portfolio-page .chip{font-size:12px;line-height:1.45}
+}
