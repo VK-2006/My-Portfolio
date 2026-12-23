@@ -234,6 +234,32 @@ function installProfileVideo(){
 }
 installProfileVideo();
 
+// A persistent ambient background plays while the document is visible.
+// Its control also pauses decorative shine animations; the card video has its own control.
+function installSiteMotion(){
+  const video=$('site-video'),button=$('site-motion-toggle');if(!video||!button)return;
+  video.muted=true;video.loop=true;let userPaused=reduced.matches;
+  const glyph=button.querySelector('span');
+  function update(){
+    const active=!video.paused&&!video.ended&&!userPaused&&!document.hidden;
+    const label=active?'Pause page background motion':'Play page background motion';
+    button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(active));button.title=label;
+    glyph.textContent=active?'Ⅱ':'▶';
+    document.body.classList.toggle('page-motion-paused',!active);
+  }
+  function sync(){
+    if(userPaused||document.hidden){video.pause();update();}
+    else{video.play().then(update).catch(update);}
+  }
+  button.addEventListener('click',()=>{userPaused=!video.paused;sync();});
+  video.addEventListener('play',update);video.addEventListener('pause',update);
+  video.addEventListener('error',()=>{video.hidden=true;update();});
+  reduced.addEventListener('change',()=>{userPaused=reduced.matches;sync();});
+  document.addEventListener('visibilitychange',sync);sync();
+}
+installSiteMotion();
+
+
 // The changing visual role is decorative: assistive technology reads the
 // existing static profile introduction without repeated announcements.
 function installRoleTyping(){
