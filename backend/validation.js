@@ -1,6 +1,6 @@
 const fields = {
   profile: {name:100,role:150,intro:500,about:2000,location:100,github:'url',linkedin:'url',resume:'url',photo:'url'},
-  projects: {name:100,category:100,description:2000,overview:2000,features:2000,architecture:2000,learning:2000,stack:400,demo:'url',repository:'url',image:'url'},
+  projects: {name:100,category:100,description:2000,overview:2000,features:2000,architecture:2000,learning:2000,problem:2000,workflow:3000,systemFlow:1000,dataModel:3000,engineering:3000,limitations:2000,stack:400,demo:'url',repository:'url',image:'url'},
   skills: {category:100,items:500},
   education: {title:150,organization:150,period:100,description:1000},
   experience: {title:150,organization:150,period:100,description:1000},
