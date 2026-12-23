@@ -467,3 +467,47 @@
 [data-theme=light] .portfolio-page.reading-focus .site-video-scrim{background:rgba(245,248,255,.94)}
 .portfolio-page.reading-focus .hero-profile{backdrop-filter:none}
 @media(max-width:800px){.portfolio-page .site-video-scrim{background:linear-gradient(120deg,#02071036,#02071008)}.portfolio-page .hero-copy .intro{font-size:17px}.portfolio-page .hero-meta{font-size:13px}}
+
+/* Aurora profile: distinct multicolor ambience, isolated to the developer card. */
+.portfolio-page .hero-art.profile-hero{
+  background:linear-gradient(135deg,#092d46 0%,#25194c 52%,#3b1837 100%);
+  border-color:#a5b5e989;
+  box-shadow:0 24px 66px #080e276b,0 0 36px #7856cf26;
+}
+.portfolio-page .profile-video-shade{
+  background:
+    radial-gradient(ellipse at 4% 12%,#00cfdd82 0%,transparent 52%),
+    radial-gradient(ellipse at 94% 14%,#8056ef96 0%,transparent 55%),
+    radial-gradient(ellipse at 89% 93%,#ef4c9a75 0%,transparent 54%),
+    radial-gradient(ellipse at 5% 89%,#286bfa78 0%,transparent 50%);
+  background-size:150% 150%;
+  animation:profile-aurora 13s ease-in-out infinite alternate;
+}
+.portfolio-page .hero-profile{
+  background:
+    radial-gradient(ellipse at 0% 0%,#164e65b8 0%,transparent 55%),
+    radial-gradient(ellipse at 100% 8%,#50368eaa 0%,transparent 56%),
+    radial-gradient(ellipse at 100% 100%,#5c254f9c 0%,transparent 58%),
+    radial-gradient(ellipse at 0% 100%,#194170b0 0%,transparent 55%),
+    linear-gradient(135deg,#101d34fa,#15152dfa);
+  background-size:145% 145%;
+  border-color:#99b9e2b5;
+  box-shadow:0 18px 48px #080c2580,inset 0 1px 0 #fff3;
+  animation:profile-aurora 16s ease-in-out infinite alternate;
+}
+.portfolio-page .hero-profile::before{
+  background:conic-gradient(from var(--light-angle),#69e1ff,#7f9bff,#c4a0ff,#fa8ec9,#69e1ff);
+  animation:profile-border-light 8s linear infinite;
+}
+.portfolio-page .hero-avatar{
+  background:radial-gradient(circle at 25% 17%,#3dd6e4 0%,#467ad2 38%,#6744a1 72%,#291b4b 100%);
+  border-color:#c8ecffb5;
+}
+.portfolio-page .hero-profile h2{color:#f7fbff;background:none;animation:none}
+.portfolio-page .hero-profile p,.portfolio-page .hero-profile-skills span{color:#e6edff}
+.portfolio-page .hero-profile-skills span{background:#0e172d88;border-color:#c4cfff55}
+.portfolio-page .hero-profile-links a:first-child{background-color:#c4e6ff;color:#122038}
+@keyframes profile-aurora{0%{background-position:0% 0%}45%{background-position:88% 32%}100%{background-position:100% 100%}}
+.portfolio-page:is(.page-motion-paused,.reading-focus) :is(.profile-video-shade,.hero-profile),.profile-hero:has(.profile-video-toggle[aria-pressed="false"]) :is(.profile-video-shade,.hero-profile){animation-play-state:paused!important}
+.portfolio-page.reading-focus .profile-video-shade{opacity:.45}
+@media(prefers-reduced-motion:reduce){.portfolio-page :is(.profile-video-shade,.hero-profile){animation:none!important}}
