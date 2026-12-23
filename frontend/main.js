@@ -113,7 +113,7 @@ function setupCards(root){
   }
 }
 let theme='dark';try{theme=localStorage.getItem('portfolio-theme')==='light'?'light':'dark';}catch{}
-function setTheme(value){document.documentElement.dataset.theme=value;$('theme').textContent=value==='dark'?'☀':'☾';$('theme').setAttribute('aria-label',value==='dark'?'Switch to light theme':'Switch to dark theme');try{localStorage.setItem('portfolio-theme',value);}catch{}}
+function setTheme(value){document.documentElement.dataset.theme=value;$('theme').textContent=value==='dark'?'☀ Light':'☾ Dark';$('theme').setAttribute('aria-label',value==='dark'?'Switch to light theme':'Switch to dark theme');$('theme').title=value==='dark'?'Switch to light theme':'Switch to dark theme';try{localStorage.setItem('portfolio-theme',value);}catch{}}
 setTheme(theme);$('theme').addEventListener('click',()=>{
   setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
   if(!reduced.matches&&$('theme').animate)$('theme').animate([{scale:'.85',rotate:'-25deg'},{scale:'1.15',rotate:'12deg'},{scale:'1',rotate:'0deg'}],{duration:340,easing:'cubic-bezier(.2,.8,.3,1)'});
@@ -218,48 +218,6 @@ updateScroll();
 load();
 try{const today=new Date().toISOString().slice(0,10);if(sessionStorage.getItem('portfolio-visit')!==today){fetch('/api/visit',{method:'POST',keepalive:true}).then(r=>{if(r.ok)sessionStorage.setItem('portfolio-visit',today);}).catch(()=>{});}}catch{}
 
-// The decorative video is muted, loops indefinitely while visible, and respects motion preferences.
-function installProfileVideo(){
-  const video=$('hero-video'),toggle=$('hero-video-toggle');if(!video||!toggle)return;
-  video.muted=true;video.loop=true;let userPaused=reduced.matches,visible=true;
-  const update=()=>{const playing=!video.paused&&!video.ended;toggle.textContent=playing?'Pause video':'Play video';toggle.setAttribute('aria-label',playing?'Pause background video':'Play background video');toggle.setAttribute('aria-pressed',String(playing));};
-  function sync(){if(userPaused||document.hidden||!visible){video.pause();update();}else{video.play().then(update).catch(update);}}
-  toggle.addEventListener('click',()=>{userPaused=!video.paused;sync();});
-  video.addEventListener('play',update);video.addEventListener('pause',update);
-  video.addEventListener('error',()=>{toggle.hidden=true;});
-  reduced.addEventListener('change',()=>{userPaused=reduced.matches;sync();});
-  document.addEventListener('visibilitychange',sync);
-  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:0}).observe(video);
-  sync();
-}
-installProfileVideo();
-
-// A persistent ambient background plays while the document is visible.
-// Its control also pauses decorative shine animations; the card video has its own control.
-function installSiteMotion(){
-  const video=$('site-video'),button=$('site-motion-toggle');if(!video||!button)return;
-  video.muted=true;video.loop=true;let userPaused=reduced.matches;
-  const glyph=button.querySelector('span');
-  function update(){
-    const active=!video.paused&&!video.ended&&!userPaused&&!document.hidden;
-    const label=active?'Pause page background motion':'Play page background motion';
-    button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(active));button.title=label;
-    glyph.textContent=active?'Ⅱ':'▶';
-    document.body.classList.toggle('page-motion-paused',!active);
-  }
-  function sync(){
-    if(userPaused||document.hidden){video.pause();update();}
-    else{video.play().then(update).catch(update);}
-  }
-  button.addEventListener('click',()=>{userPaused=!video.paused;sync();});
-  video.addEventListener('play',update);video.addEventListener('pause',update);
-  video.addEventListener('error',()=>{video.hidden=true;update();});
-  reduced.addEventListener('change',()=>{userPaused=reduced.matches;sync();});
-  document.addEventListener('visibilitychange',sync);sync();
-}
-installSiteMotion();
-
-
 // The changing visual role is decorative: assistive technology reads the
 // existing static profile introduction without repeated announcements.
 function installRoleTyping(){
@@ -313,9 +271,12 @@ function installReadingFocus(){
   function update(){raf=0;if(active)mark(currentSection());}
   function schedule(){if(active&&!raf)raf=requestAnimationFrame(update);}
   function setMode(value){
+    const anchor=selected||currentSection();const before=anchor?.getBoundingClientRect().top;
     active=value;document.body.classList.toggle('reading-focus',active);
+    if(anchor&&Number.isFinite(before)){const delta=anchor.getBoundingClientRect().top-before;if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});}
     toggle.setAttribute('aria-pressed',String(active));
     const label=active?'Disable reading focus mode':'Enable reading focus mode';
+    toggle.querySelector('.focus-label').textContent=active?'Exit focus':'Focus';
     toggle.setAttribute('aria-label',label);toggle.title=label;
     toggle.querySelector('.focus-symbol').textContent=active?'◉':'◎';
     if(active){
