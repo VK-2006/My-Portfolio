@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import {randomBytes,createHash} from 'node:crypto';
+import {randomBytes,createHash,createHmac} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import nodemailer from 'nodemailer';
@@ -13,13 +13,16 @@ import {validateMedia} from './validation.js';
 import {validatePortfolio,validateMessage} from './validation.js';
 
 const {MONGODB_URI,ADMIN_EMAIL,ADMIN_PASSWORD,JWT_SECRET,NODE_ENV} = process.env;
-const adminConfigured=Boolean(ADMIN_EMAIL && ADMIN_PASSWORD && ADMIN_PASSWORD.length>=12 && Buffer.byteLength(ADMIN_PASSWORD)<=72 && JWT_SECRET && JWT_SECRET.length>=32);
+const normalizeEmail=value=>typeof value==='string'?value.trim().toLowerCase():'';
+const validEmail=value=>typeof value==='string'&&value.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(value));
+const adminConfigured=Boolean(validEmail(ADMIN_EMAIL) && ADMIN_PASSWORD && ADMIN_PASSWORD.length>=12 && Buffer.byteLength(ADMIN_PASSWORD)<=72 && JWT_SECRET && JWT_SECRET.length>=32);
+const authVersion=adminConfigured?createHmac('sha256',JWT_SECRET).update(JSON.stringify(['portfolio-admin-v2',normalizeEmail(ADMIN_EMAIL),ADMIN_PASSWORD])).digest('hex'):null;
 const defaults = validatePortfolio(JSON.parse(await readFile(new URL('../frontend/content.json',import.meta.url),'utf8')));
 const publicDir = fileURLToPath(new URL('../frontend/',import.meta.url));
 mongoose.set('bufferCommands',false);
 const Portfolio = mongoose.model('Portfolio',new mongoose.Schema({_id:String,data:{type:mongoose.Schema.Types.Mixed,required:true}},{timestamps:true}));
 const Message = mongoose.model('Message',new mongoose.Schema({name:String,email:String,message:String,read:{type:Boolean,default:false},notification:{type:String,default:'not-configured'}},{timestamps:true}));
-const Session = mongoose.model('Session',new mongoose.Schema({hash:{type:String,unique:true,required:true},expiresAt:{type:Date,expires:0,required:true}}));
+const Session = mongoose.model('Session',new mongoose.Schema({hash:{type:String,unique:true,required:true},authVersion:{type:String,required:true},expiresAt:{type:Date,expires:0,required:true}}));
 const Media=mongoose.model('Media',new mongoose.Schema({mime:String,name:String,size:Number,data:Buffer},{timestamps:true}));
 const Visit=mongoose.model('Visit',new mongoose.Schema({_id:String,count:{type:Number,default:0}}));
 const Rate=mongoose.model('Rate',new mongoose.Schema({_id:String,count:{type:Number,default:0},expiresAt:{type:Date,expires:0}}));
@@ -59,21 +62,30 @@ app.get('/api/health',async(_req,res)=>{try{await ready();await mongoose.connect
 app.use('/api',async(_req,res,next)=>{try{await ready();next();}catch{res.status(503).json({error:'Database temporarily unavailable.'});}});
 
 const digest = token => createHash('sha256').update(token).digest('hex');
-const cookie = {httpOnly:true,sameSite:'strict',secure:NODE_ENV==='production',path:'/api/auth'};
-const maxAge = 7*24*60*60*1000;
-const sign = sid => jwt.sign({sid},JWT_SECRET,{subject:'admin',issuer:'kiran-portfolio',expiresIn:'15m',algorithm:'HS256'});
-async function newSession(res) {
+const cookie = {httpOnly:true,sameSite:'strict',secure:NODE_ENV==='production'||process.env.VERCEL==='1',path:'/api/auth'};
+const sessionLifetime=60*60*1000;
+const validRefresh=value=>typeof value==='string'&&/^[a-f0-9]{96}$/.test(value);
+const sign = sid => jwt.sign({sid,ver:2},JWT_SECRET,{subject:'admin',issuer:'kiran-portfolio',expiresIn:'10m',algorithm:'HS256'});
+function readClaims(req,ignoreExpiration=false){
+  const authorization=req.get('authorization')||'';
+  if(!/^Bearer [^\s]+$/.test(authorization))throw Error('Missing bearer token');
+  const claims=jwt.verify(authorization.slice(7),JWT_SECRET,{issuer:'kiran-portfolio',algorithms:['HS256'],subject:'admin',ignoreExpiration});
+  if(claims.ver!==2||!mongoose.isValidObjectId(claims.sid))throw Error('Invalid session');
+  return claims;
+}
+async function newSession(res,expiresAt=new Date(Date.now()+sessionLifetime)) {
   const token = randomBytes(48).toString('hex');
-  const session = await Session.create({hash:digest(token),expiresAt:new Date(Date.now()+maxAge)});
-  res.cookie('refresh',token,{...cookie,maxAge});
+  const session = await Session.create({hash:digest(token),authVersion,expiresAt});
+  res.cookie('refresh',token,{...cookie,maxAge:Math.max(0,expiresAt.getTime()-Date.now())});
   return sign(session.id);
 }
 async function protect(req,res,next) {
   if(!adminConfigured)return res.status(503).json({error:'Admin login is not configured.'});
   let claims;
-  try { claims=jwt.verify(req.headers.authorization?.replace(/^Bearer /,''),JWT_SECRET,{issuer:'kiran-portfolio',algorithms:['HS256'],subject:'admin'}); }
+  try { claims=readClaims(req); }
   catch { return res.status(401).json({error:'Sign in required.'}); }
-  if (!mongoose.isValidObjectId(claims.sid) || !await Session.exists({_id:claims.sid,expiresAt:{$gt:new Date()}})) return res.status(401).json({error:'Session expired.'});
+  if (!await Session.exists({_id:claims.sid,authVersion,expiresAt:{$gt:new Date()}})) return res.status(401).json({error:'Session expired. Sign in again.'});
+  req.adminSession=claims.sid;
   next();
 }
 app.get('/api/portfolio',async(_req,res)=>res.json((await Portfolio.findById('main').lean()).data));
@@ -86,23 +98,32 @@ app.post('/api/contact',limit('contact',5,15*60*1000),async(req,res)=>{
 app.post('/api/auth/login',limit('login',8,15*60*1000),async(req,res)=>{
   if(!adminConfigured)return res.status(503).json({error:'Admin login is not configured.'});
   const {email,password}=req.body||{};
-  if (typeof email!=='string'||typeof password!=='string'||Buffer.byteLength(password)>72) return res.status(401).json({error:'Invalid credentials.'});
+  if(!validEmail(email)||typeof password!=='string'||password.length<12||Buffer.byteLength(password)>72)
+    return res.status(401).json({error:'Invalid email or password.'});
   const valid=await bcrypt.compare(password,await passwordHash);
-  if (!valid||email.trim().toLowerCase()!==ADMIN_EMAIL.trim().toLowerCase()) return res.status(401).json({error:'Invalid credentials.'});
-  if (req.cookies.refresh) await Session.deleteOne({hash:digest(req.cookies.refresh)});
+  if(!valid||normalizeEmail(email)!==normalizeEmail(ADMIN_EMAIL))
+    return res.status(401).json({error:'Invalid email or password.'});
+  if(validRefresh(req.cookies.refresh))await Session.deleteOne({hash:digest(req.cookies.refresh)});
   res.json({accessToken:await newSession(res)});
 });
+app.get('/api/auth/me',protect,(_req,res)=>res.json({authenticated:true}));
 app.post('/api/auth/refresh',limit('refresh',40,15*60*1000),async(req,res)=>{
   if(!adminConfigured)return res.status(503).json({error:'Admin login is not configured.'});
-  if (!req.cookies.refresh) return res.status(401).json({error:'Sign in required.'});
-  const old=await Session.findOneAndDelete({hash:digest(req.cookies.refresh),expiresAt:{$gt:new Date()}});
-  if (!old) return res.status(401).json({error:'Session expired.'});
-  res.json({accessToken:await newSession(res)});
+  let claims;
+  try { claims=readClaims(req,true); }catch{return res.status(401).json({error:'Sign in required.'});}
+  if(!validRefresh(req.cookies.refresh))return res.status(401).json({error:'Sign in required.'});
+  const old=await Session.findOneAndDelete({_id:claims.sid,hash:digest(req.cookies.refresh),authVersion,expiresAt:{$gt:new Date()}});
+  if(!old)return res.status(401).json({error:'Session expired. Sign in again.'});
+  res.json({accessToken:await newSession(res,old.expiresAt)});
 });
 app.post('/api/auth/logout',async(req,res)=>{
-  if(req.cookies.refresh) await Session.deleteOne({hash:digest(req.cookies.refresh)});
+  if(adminConfigured){
+    try{const claims=readClaims(req,true);await Session.deleteOne({_id:claims.sid,authVersion});}catch{}
+    if(validRefresh(req.cookies.refresh))await Session.deleteOne({hash:digest(req.cookies.refresh),authVersion});
+  }
   res.clearCookie('refresh',cookie).json({message:'Signed out.'});
 });
+app.get('/api/admin/portfolio',protect,async(_req,res)=>res.json((await Portfolio.findById('main').lean()).data));
 app.put('/api/admin/portfolio',protect,async(req,res)=>{
   const data=validatePortfolio(req.body);
   await Portfolio.updateOne({_id:'main'},{$set:{data}});
