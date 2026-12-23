@@ -218,6 +218,18 @@ updateScroll();
 load();
 try{const today=new Date().toISOString().slice(0,10);if(sessionStorage.getItem('portfolio-visit')!==today){fetch('/api/visit',{method:'POST',keepalive:true}).then(r=>{if(r.ok)sessionStorage.setItem('portfolio-visit',today);}).catch(()=>{});}}catch{}
 
+// Restore the ambient video without introducing a playback control.
+function installAmbientBackground(){
+  const video=$('site-video');if(!video)return;
+  video.muted=true;video.loop=true;video.playsInline=true;
+  const sync=()=>{if(reduced.matches||document.hidden){video.pause();}else{video.play().catch(()=>{});}};
+  video.addEventListener('error',()=>{video.hidden=true;});
+  document.addEventListener('visibilitychange',sync);
+  reduced.addEventListener('change',sync);
+  sync();
+}
+installAmbientBackground();
+
 // The changing visual role is decorative: assistive technology reads the
 // existing static profile introduction without repeated announcements.
 function installRoleTyping(){
