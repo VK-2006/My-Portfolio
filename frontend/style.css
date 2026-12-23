@@ -436,3 +436,34 @@
 @media(max-width:520px){.portfolio-page .nav{gap:5px}.reading-focus-toggle{width:40px;min-width:40px;min-height:40px}.portfolio-page .nav .brand{font-size:22px}}
 @media(max-width:350px){.portfolio-page .nav{gap:4px}.portfolio-page .nav .brand{font-size:19px}.portfolio-page .nav .menu{padding-inline:8px;min-width:34px;font-size:0;gap:0}.portfolio-page .nav .menu-glyph{margin:0}.portfolio-page .nav .theme,.portfolio-page .nav .motion-toggle,.reading-focus-toggle{width:34px;min-width:34px;min-height:34px;height:34px}.focus-symbol{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.site-video-backdrop video,.profile-video{transition:none!important}}
+
+/* Ultra clarity: high contrast surfaces, clean typography and crisp ambient video. */
+.portfolio-page{--text:#f7fbff;--muted:#d0d9e7;--surface:#101a2b;--surface-2:#162237;--line:#36465c;--purple:#c5b7ff}
+[data-theme=light] .portfolio-page{--text:#122038;--muted:#35465e;--surface:#fff;--surface-2:#eef3fb;--line:#b9c8dc;--purple:#54419d}
+.portfolio-page:not(.reading-focus) .site-video-backdrop video,.portfolio-page:not(.reading-focus) .profile-video{filter:none;transform:none;opacity:1;object-fit:cover}
+.portfolio-page .site-video-scrim{background:linear-gradient(105deg,rgba(2,7,16,.23),rgba(2,7,16,.08) 48%,transparent 80%)}
+[data-theme=light] .portfolio-page:not(.reading-focus) .site-video-scrim{background:linear-gradient(110deg,#f5f8ffed,#eaf1f9b3 60%,#eef3f9c9)}
+.portfolio-page .hero::before,.portfolio-page .hero.spotlight-active::before{opacity:.12}
+.portfolio-page .header{backdrop-filter:none;background:var(--surface)}
+.portfolio-page .hero h1{line-height:1.04;letter-spacing:-.065em;text-shadow:none}
+.portfolio-page .hero h1 .outline{color:var(--text);-webkit-text-stroke:0}
+.portfolio-page .hero-copy .intro{font-size:clamp(17px,1.6vw,20px);line-height:1.75;max-width:55ch}
+.portfolio-page .hero-meta,.portfolio-page .hero-copy .eyebrow{color:var(--muted)}
+.portfolio-page :is(.project,.panel,.skill,.timeline,.overview-item,.engineering,.contact form,.case-item){background:var(--surface);backdrop-filter:none}
+.portfolio-page .contact form{padding:clamp(16px,3vw,28px);border:1px solid var(--line);border-radius:22px}
+.portfolio-page :is(.project-body p,.about p,.timeline p,.case-item p,.case-section>p,.contact p){font-size:16px;line-height:1.75;color:var(--muted)}
+.portfolio-page :is(.chip,.toolkit-list span,.hero-profile-skills span){font-size:12px;color:var(--muted);font-weight:600}
+.portfolio-page .hero-profile{background:linear-gradient(145deg,#0a1324ee,#0c1729e8);border-color:#779ccee0;backdrop-filter:none;box-shadow:0 16px 42px #02071180}
+.portfolio-page .hero-profile p,.portfolio-page .hero-profile-skills span{color:#e1edff}
+.portfolio-page .profile-video-shade{background:transparent}
+.portfolio-page .project-dialog{background:var(--surface);color:var(--text)}
+.portfolio-page .project-dialog::backdrop{backdrop-filter:blur(5px)}
+.portfolio-page :is(.button.secondary,.detail-button,.filter-button,.case-nav-button){background:var(--surface);color:var(--text)}
+.portfolio-page .filter-button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+/* Keep entrance motion, but never leave text on a blurred composited layer. */
+@keyframes hero-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(hover:hover) and (pointer:fine){.portfolio-page .interactive-card:hover{transform:translateY(-3px)}}
+.portfolio-page.reading-focus .site-video-scrim{background:rgba(3,7,18,.78)}
+[data-theme=light] .portfolio-page.reading-focus .site-video-scrim{background:rgba(245,248,255,.94)}
+.portfolio-page.reading-focus .hero-profile{backdrop-filter:none}
+@media(max-width:800px){.portfolio-page .site-video-scrim{background:linear-gradient(120deg,#02071036,#02071008)}.portfolio-page .hero-copy .intro{font-size:17px}.portfolio-page .hero-meta{font-size:13px}}
