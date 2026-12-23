@@ -302,3 +302,37 @@
 .profile-video-toggle{position:absolute;right:16px;top:16px;z-index:2;border:1px solid #9cbeed55;border-radius:100px;background:#050c1e97;color:#e0ebff;padding:7px 12px;font-size:11px;cursor:pointer}.profile-video-toggle:hover{border-color:#9cbeed}
 @media(max-width:520px){.portfolio-page .hero-art.profile-hero{padding:50px 15px 22px;min-height:355px}.hero-profile{padding:24px 13px 22px;gap:10px;border-radius:19px}.hero-avatar{width:76px;height:76px}.hero-initials{font-size:29px}.hero-profile h2{font-size:29px}.hero-profile-links a{padding:9px 11px}.profile-video-toggle{top:11px;right:11px}}
 @media(prefers-reduced-motion:reduce){.hero-profile-links a:hover{transform:none}}
+
+/* Full-page ambient motion and refined light-sweep accents. */
+.portfolio-page{isolation:isolate}
+.site-video-backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 68% 15%,#123a60,#131329 50%,#080e1c)}
+.site-video-backdrop video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(1.35) brightness(1.3);opacity:.94}
+.site-video-scrim{position:absolute;inset:0;background:linear-gradient(112deg,rgba(8,11,21,.82) 0%,rgba(10,14,30,.46) 56%,rgba(8,10,18,.72) 100%)}
+[data-theme=light] .site-video-backdrop{background:#e8eafa}
+[data-theme=light] .site-video-backdrop video{filter:saturate(.68) brightness(1.45);opacity:.48}
+[data-theme=light] .site-video-scrim{background:linear-gradient(120deg,rgba(247,248,255,.96),rgba(239,241,255,.78) 60%,rgba(246,247,255,.90))}
+.portfolio-page .hero::before{opacity:.45}
+.motion-toggle{border:1px solid var(--line);background:var(--surface);color:var(--text);width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;cursor:pointer;transition:border-color .25s,box-shadow .25s}
+.motion-toggle:hover,.motion-toggle:focus-visible{border-color:var(--purple);box-shadow:0 0 18px #96a9ff44}
+.portfolio-page .nav{gap:18px}
+@property --light-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes profile-border-light{to{--light-angle:360deg}}
+@keyframes profile-light-sweep{0%,65%{transform:translateX(-160%) skewX(-22deg);opacity:0}68%{opacity:.8}88%,100%{transform:translateX(300%) skewX(-22deg);opacity:0}}
+@keyframes ambient-text-shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes button-light{0%,68%{background-position:200% center}94%,100%{background-position:-100% center}}
+@keyframes avatar-light{0%,100%{box-shadow:0 0 0 7px #8caeff12,0 0 26px #467eee45}50%{box-shadow:0 0 0 9px #9dbdff20,0 0 46px #8a97ff88}}
+.hero-profile{isolation:isolate;overflow:hidden}
+.hero-profile::before{content:"";position:absolute;inset:0;padding:1.5px;border-radius:inherit;background:conic-gradient(from var(--light-angle),#7397ee1a 0deg,#b0e8ff 44deg,#ac98fa 85deg,#7397ee1a 130deg,#7397ee1a 250deg,#7397ee8c 280deg,#7397ee1a 360deg);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;pointer-events:none;animation:profile-border-light 7s linear infinite;z-index:2}
+.hero-profile::after{content:"";position:absolute;width:35%;height:140%;top:-20%;left:0;background:linear-gradient(90deg,transparent,#b8d7ff26,transparent);pointer-events:none;animation:profile-light-sweep 8s ease-in-out infinite;z-index:1}
+.hero-avatar{animation:avatar-light 5s ease-in-out infinite}
+.portfolio-page .hero h1 em{background:linear-gradient(110deg,#b9a3ff 0%,#dceeff 35%,#ad9df1 65%,#b9a3ff 100%);background-size:250% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:ambient-text-shine 6s ease-in-out infinite}
+[data-theme=light] .portfolio-page .hero h1 em{background-image:linear-gradient(110deg,#5d48ac,#2b638f,#6754a8,#5d48ac)}
+.hero-profile h2{background:linear-gradient(110deg,#f5f7ff 0%,#c4e7ff 32%,#fff 55%,#d8c7ff 78%,#fff 100%);background-size:250% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:ambient-text-shine 7s ease-in-out infinite}
+.portfolio-page .button.primary,.hero-profile-links a:first-child{background-image:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.63) 49%,transparent 70%);background-size:240% 100%;background-repeat:no-repeat;animation:button-light 6.5s ease-in-out infinite}
+.portfolio-page .project{overflow:hidden}
+.portfolio-page .project::before{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;background:conic-gradient(from var(--light-angle),transparent 0deg,#9dc9ffbd 55deg,#c1a2ff 92deg,transparent 140deg,transparent 360deg);mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s;animation:profile-border-light 5s linear infinite;animation-play-state:paused}
+.portfolio-page .project:hover::before,.portfolio-page .project:focus-within::before{opacity:1;animation-play-state:running}
+.portfolio-page .section-head h2::after{background:linear-gradient(100deg,var(--purple),#a6dfff,var(--accent),var(--purple));background-size:250% 100%;animation:ambient-text-shine 5s ease-in-out infinite}
+.portfolio-page.page-motion-paused .hero-profile::before,.portfolio-page.page-motion-paused .hero-profile::after,.portfolio-page.page-motion-paused .hero-avatar,.portfolio-page.page-motion-paused .hero h1 em,.portfolio-page.page-motion-paused .hero-profile h2,.portfolio-page.page-motion-paused .button.primary,.portfolio-page.page-motion-paused .hero-profile-links a:first-child,.portfolio-page.page-motion-paused .project::before,.portfolio-page.page-motion-paused .section-head h2::after{animation-play-state:paused!important}
+@media(max-width:800px){.portfolio-page .nav{gap:9px}.motion-toggle{width:34px;height:34px;flex-basis:34px}.site-video-backdrop video{object-position:53% center}.site-video-scrim{background:linear-gradient(115deg,rgba(8,11,21,.82),rgba(10,14,30,.56) 60%,rgba(8,10,18,.75))}[data-theme=light] .site-video-scrim{background:#f4f5ffcf}}
+@media(prefers-reduced-motion:reduce){.hero-profile::after{display:none}.site-video-backdrop video{opacity:.5}}
