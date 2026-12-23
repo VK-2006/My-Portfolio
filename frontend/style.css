@@ -822,3 +822,109 @@
   .portfolio-page #contact-form button{min-height:44px}
   .portfolio-page .hero-profile-skills span,.portfolio-page .chip{font-size:12px;line-height:1.45}
 }
+
+/* Recruiter-first remodel: editorial hero, project discovery, public code and journal. */
+.portfolio-page{--radius:20px}
+.portfolio-page .hero h1{font-size:clamp(43px,5.25vw,80px);letter-spacing:-.065em}
+.portfolio-page .hero h1 .hero-line:first-child{font-size:.92em}
+.portfolio-page .hero h1 .hero-line:last-child{color:var(--text)}
+.portfolio-page .hero-copy .typing-role{font-size:clamp(16px,1.5vw,21px);margin-block:10px}
+.portfolio-page .hero-profile{min-height:360px}
+.portfolio-page .hero-profile::before{background:conic-gradient(from var(--light-angle),#ff6e94,#e9bd69,#56d6a0,#668cff,#c881ff,#ff6e94)}
+.portfolio-page .project-controls{align-items:flex-end;gap:12px;display:flex;flex-wrap:wrap}
+.portfolio-page .project-search{flex:1 1 100%;display:grid;gap:6px;max-width:570px;font-size:12px;font-weight:700;color:var(--muted)}
+.portfolio-page .project-search input,.portfolio-page .guide-input input{min-width:0;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--surface);color:var(--text);outline:none}
+.portfolio-page .project-search input:focus,.portfolio-page .guide-input input:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--soft-glow)}
+.portfolio-page .project-search input::placeholder,.portfolio-page .guide-input input::placeholder{color:var(--muted)}
+.portfolio-page .project-grid>.empty{grid-column:1/-1;padding:20px;border:1px dashed var(--line);border-radius:16px;background:var(--surface)}
+.portfolio-page .project-art{position:relative}
+.portfolio-page .visual-caption{position:absolute;bottom:8px;left:12px;color:#fff;background:#151515c9;padding:3px 8px;border-radius:5px;font-size:10px}
+.portfolio-page .repo-grid,.portfolio-page .notes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.portfolio-page .repo-card,.portfolio-page .note-card,.portfolio-page .learning-panel{min-width:0;border:1px solid var(--line);color:var(--text);background:var(--surface);border-radius:18px;padding:22px;box-shadow:0 6px 22px #00000012;transition:scale .3s,box-shadow .3s,border-color .3s;overflow-wrap:anywhere}
+.portfolio-page .repo-card{display:flex;flex-direction:column;gap:9px}
+.portfolio-page .repo-card h3,.portfolio-page .note-card h3,.portfolio-page .learning-panel h3{font-size:20px;line-height:1.3;letter-spacing:-.025em;margin:0}
+.portfolio-page .repo-icon{color:var(--purple);font:800 18px/1.2 monospace;padding:8px;align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-radius:8px}
+.portfolio-page .repo-card p,.portfolio-page .note-card p,.portfolio-page .learning-panel p{color:var(--muted);font-size:15px;margin:0;line-height:1.6}
+.portfolio-page .repo-card .text-link{margin-top:auto;align-self:flex-start}
+.portfolio-page #github-status{font-size:12px;margin:12px 0 0;color:var(--muted)}
+.portfolio-page .learning-panel{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:20px}
+.portfolio-page .learning-panel h3{margin-bottom:6px}
+.portfolio-page .learning-panel .actions{margin:0}
+.portfolio-page .note-card{display:flex;flex-direction:column;gap:12px}
+.portfolio-page .note-card .eyebrow{color:var(--purple);font-size:11px}
+.portfolio-page .note-card details{border-top:1px solid var(--line);padding-top:11px;margin-top:auto}
+.portfolio-page .note-card summary{cursor:pointer;color:var(--purple);font-size:14px;font-weight:700}
+.portfolio-page .note-card details p{margin-top:9px;white-space:pre-wrap}
+.portfolio-page .note-card blockquote{font-size:17px;line-height:1.6;margin:0;color:var(--text)}
+.portfolio-page .repo-card:is(.auto-focus,:focus-within),.portfolio-page .note-card:is(.auto-focus,:focus-within),.portfolio-page .learning-panel:is(.auto-focus,:focus-within){scale:1.018;border-color:var(--border-glow);box-shadow:0 12px 25px var(--focus-shadow)}
+.portfolio-page .certificate-grid{display:grid;gap:12px}
+.portfolio-page .certificate-card{position:relative;padding:20px 16px 16px 68px;margin:0;border-radius:16px;min-height:90px}
+.portfolio-page .certificate-icon{position:absolute;left:14px;top:20px;display:grid;place-items:center;width:39px;height:39px;border-radius:12px;border:1px solid var(--line);color:var(--purple);background:var(--surface-2);font-size:20px;font-weight:bold}
+.portfolio-page .certificate-card h4{font-size:17px;margin:5px 0}
+.portfolio-page #certifications .certificate-card a{margin-right:6px;white-space:normal}
+.portfolio-page .case-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.portfolio-page .gallery-image{display:block;overflow:hidden;border-radius:13px;border:1px solid var(--line);background:var(--surface-2)}
+.portfolio-page .gallery-image img{width:100%;height:auto;max-height:360px;object-fit:contain;display:block}
+.portfolio-page .guide-launch{position:fixed;z-index:9;bottom:19px;left:20px;min-height:44px;box-shadow:0 8px 26px #0004;background:var(--surface);color:var(--text);border-color:var(--line);gap:8px;padding:10px 16px}
+.portfolio-page .guide-launch span{color:var(--purple);font-size:19px}
+.portfolio-page .guide-dialog{width:min(650px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:22px;color:var(--text);background:var(--surface);box-shadow:0 24px 90px #0006}
+.portfolio-page .guide-dialog::backdrop{background:#080809a5;backdrop-filter:blur(3px)}
+.portfolio-page .guide-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.portfolio-page .guide-head h2{font-size:27px;line-height:1.2;letter-spacing:-.045em}
+.portfolio-page .guide-dialog>p,.portfolio-page .guide-dialog>small{color:var(--muted);font-size:14px}
+.portfolio-page .guide-input{display:flex;gap:8px;margin-block:8px 12px}
+.portfolio-page .guide-input .button{min-width:75px}
+.portfolio-page .guide-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:15px}
+.portfolio-page .guide-results{display:grid;gap:10px;margin-bottom:15px}
+.portfolio-page .guide-result{border:1px solid var(--line);padding:14px;border-radius:12px;background:var(--surface-2)}
+.portfolio-page .guide-result h3{font-size:17px;margin:0 0 5px}
+.portfolio-page .guide-result p{font-size:14px;line-height:1.6;margin:0 0 8px;color:var(--muted)}
+.portfolio-page .guide-result .text-link{font-size:13px}
+.portfolio-page .footer{padding-bottom:76px}
+@media(max-width:1000px){.portfolio-page .repo-grid,.portfolio-page .notes-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+  .portfolio-page .hero-profile{min-height:0}
+  .portfolio-page .hero h1{font-size:clamp(40px,9.5vw,72px)}
+  .portfolio-page .learning-panel{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:520px){
+  .portfolio-page .hero h1{font-size:clamp(36px,10.5vw,58px)}
+  .portfolio-page .repo-grid,.portfolio-page .notes-grid,.portfolio-page .case-gallery{grid-template-columns:minmax(0,1fr)}
+  .portfolio-page .guide-launch{bottom:12px;left:12px;font-size:12px;padding:9px 13px}
+  .portfolio-page .guide-dialog{padding:16px}
+  .portfolio-page .guide-head h2{font-size:22px}
+  .portfolio-page .repo-card,.portfolio-page .note-card{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.portfolio-page .repo-card.auto-focus,.portfolio-page .note-card.auto-focus,.portfolio-page .learning-panel.auto-focus{scale:1}}
+
+/* Placement-oriented content layout: each section has its own meaningful anchor. */
+.portfolio-page .hero h1 .hero-designation{font-size:.77em;line-height:1.14;letter-spacing:-.045em;color:var(--purple);outline:0}
+.portfolio-page .nav #navigation{gap:clamp(8px,1.15vw,20px);justify-content:center;white-space:nowrap}
+.portfolio-page .nav #navigation a{font-size:clamp(11px,1vw,14px)}
+.portfolio-page .about-grid{grid-template-columns:minmax(0,1fr)}
+.portfolio-page #skills-section .skill-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.portfolio-page .standalone-journey{display:block}
+.portfolio-page .certificate-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+.portfolio-page .resume-panel{padding:clamp(18px,3vw,36px);background:var(--surface);border-left:3px solid var(--purple);border-radius:10px;color:var(--text)}
+.portfolio-page .resume-panel p{font-size:18px;line-height:1.6;margin:0}
+.portfolio-page .document-dialog{width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+.portfolio-page #document-content iframe{width:100%;height:min(72dvh,740px);border:1px solid var(--line);background:var(--surface-2);display:block;margin-bottom:12px}
+.portfolio-page .footer-links{flex-wrap:wrap}
+.portfolio-page #motion-toggle{border:0;background:transparent;cursor:pointer;font:inherit}
+html.motion-reduced .portfolio-page *,html.motion-reduced .portfolio-page *::before,html.motion-reduced .portfolio-page *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.motion-reduced .portfolio-page .auto-focus{scale:1!important}
+html.motion-reduced .portfolio-page .site-video-backdrop video{visibility:hidden}
+html.motion-reduced .portfolio-page .reveal,html.motion-reduced .portfolio-page .motion-ready{opacity:1!important;transform:none!important}
+@media(max-width:1200px){
+  .portfolio-page .nav{grid-template-columns:minmax(0,1fr) auto auto;gap:10px;height:64px}
+  .portfolio-page .nav .menu{display:flex;align-items:center;justify-content:center;min-height:40px}
+  .portfolio-page .nav #navigation{display:none;position:absolute;top:64px;left:0;right:0;padding:14px 20px 20px;background:var(--surface);border-bottom:1px solid var(--line);grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;white-space:normal;max-height:calc(100dvh - 64px);overflow:auto}
+  .portfolio-page .nav #navigation.open{display:grid}
+  .portfolio-page .nav #navigation a{padding:11px;font-size:14px;display:block}
+}
+@media(max-width:900px){.portfolio-page #skills-section .skill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.portfolio-page #skills-section .skill-grid,.portfolio-page .certificate-grid{grid-template-columns:1fr}.portfolio-page .hero h1 .hero-designation{font-size:.8em}.portfolio-page .document-dialog{padding:12px}}
+
+html.motion-reduced .portfolio-page .motion-pending,html.motion-reduced .portfolio-page .motion-visible{opacity:1!important;translate:none!important;transform:none!important}
+html.motion-reduced .portfolio-page .page-loader{display:none!important}
+.portfolio-page .project-status{font-size:13px;font-weight:650;color:var(--muted)}

@@ -8,7 +8,12 @@
     "github": "https://github.com/VK-2006",
     "linkedin": "",
     "resume": "",
-    "photo": ""
+    "photo": "",
+    "leetcode": "",
+    "hackerrank": "",
+    "learning": "Java and data structures, Node.js and Express, MongoDB, authentication and API design",
+    "seoTitle": "",
+    "seoDescription": ""
   },
   "projects": [
     {
@@ -28,7 +33,11 @@
       "dataModel": "Users and sessions — Profiles, preferences, account roles, hashed credentials and session records.\nProducts — Category, variants, pricing, stock, availability and representative media.\nCart and wishlist — Account-specific selections and quantities.\nOrders — Purchased products, address, totals and fulfillment state.\nReviews and support — Customer feedback, moderation state, support messages and ticket history.",
       "engineering": "Session design — Short-lived access tokens, hashed rotating refresh credentials, bcrypt passwords and server-side authorization.\nCatalog performance — Debounced search, limited database projections, paginated results, brief CDN caching and next-page prefetch.\nStock consistency — Conditional stock changes and a checkout lease help prevent simultaneous edits and duplicate submissions.\nEmail verification — Brevo SMTP integration provides a configuration-dependent OTP delivery path; expiring challenges are hashed and limited.\nMedia optimization — Distinct fictional product tiles and optimized WebP sheets support visual browsing.",
       "learning": "This project demonstrates REST API design, authentication lifecycle management, data modeling, inventory operations, state persistence, role-based administration, rate limits and frontend/backend integration. It explores how database consistency and responsive feedback affect practical user journeys.",
-      "limitations": "Learning/demo storefront, not an audited real-commerce system. Cash on delivery only; no payment gateway or real transaction is integrated. Catalog imagery and example reviews are illustrative. Checkout is not crash-atomic; production commerce would need transactional inventory, durable idempotency, shared abuse controls and security review. Email delivery depends on provider configuration."
+      "limitations": "Learning/demo storefront, not an audited real-commerce system. Cash on delivery only; no payment gateway or real transaction is integrated. Catalog imagery and example reviews are illustrative. Checkout is not crash-atomic; production commerce would need transactional inventory, durable idempotency, shared abuse controls and security review. Email delivery depends on provider configuration.",
+      "demoVideo": "",
+      "gallery": "",
+      "status": "",
+      "featured": ""
     },
     {
       "name": "Navora — Neuromorphic Adaptive Navigation",
@@ -47,7 +56,11 @@
       "systemFlow": "Browser PWA | Leaflet, GPS, Socket.IO\nOrchestrator | Node.js, Express\nResearch risk | FastAPI, PyTorch, snnTorch\nPersistence | MongoDB, route providers",
       "dataModel": "Route candidates — Geometry, duration, distance, risk features and calculated comparison scores.\nJourney history — GPS traces, route decisions, state transitions, events and completed journeys.\nCognitive memory — Route similarity, previous successes, familiarity and historical reliability.\nHazard reports — Position, verification status, trust signals and route relevance.\nCommunity records — Accounts, devices, contacts, chat rooms and access-controlled journey sharing.",
       "engineering": "Temporal risk — RiskSNN uses spiking-neural-network processing; missing/unvalidated model weights are labeled rather than represented as proven predictions.\nPersonalization — Dynamic time warping measures trace similarity and exponential moving averages update historical reliability.\nRoute optimization — ACO contributes to candidate ranking alongside conventional routing and explainable utility.\nReal-time safety boundaries — Access-controlled rooms, private GPS, geofenced reports and user-confirmed rerouting.\nData and evaluation — The documented custom dataset has 800 curated/generated prototype records; held-out research metrics are not real-world benchmarks.\nTesting — Source, algorithm, API, runtime and production smoke verification tools are included in the repository.",
-      "limitations": "Research prototype only. The 800-record custom dataset and prototype evaluation do not establish real-world generalization, reliable hazard detection or production safety. Live traffic, Google identity, Brevo and cloud database integrations require external credentials and verification. GPS/passkeys depend on browser permissions and HTTPS; trusted-contact SOS is not emergency-service dispatch. A public live demo has not been verified."
+      "limitations": "Research prototype only. The 800-record custom dataset and prototype evaluation do not establish real-world generalization, reliable hazard detection or production safety. Live traffic, Google identity, Brevo and cloud database integrations require external credentials and verification. GPS/passkeys depend on browser permissions and HTTPS; trusted-contact SOS is not emergency-service dispatch. A public live demo has not been verified.",
+      "demoVideo": "",
+      "gallery": "",
+      "status": "",
+      "featured": ""
     },
     {
       "name": "Kiran.dev — Developer Portfolio",
@@ -66,7 +79,11 @@
       "systemFlow": "Public UI | HTML, CSS, JavaScript\nAPI | Node.js, Express\nData | MongoDB Atlas\nHosting | GitHub, Vercel",
       "dataModel": "Portfolio document — Profile, projects, skills, education, experience and certifications.\nAdmin sessions — Hashed refresh credentials with expiry and session management.\nContact messages — Message body, sender details, read status and notification outcome; private to admin.\nMedia — Explicitly uploaded public files and metadata, with size/type checks.\nAnalytics — Approximate page-view data with no claimed unique visitor identity.",
       "engineering": "Content management — A validated schema supports editable project details and backward-compatible fallback content.\nAuthentication — Admin-only publishing, short-lived JWTs, hashed refresh credentials and cookie-based refresh.\nAccessibility — Keyboard-friendly navigation, semantic dialogs, responsive layouts and reduced-motion preferences.\nResilience — Static seed content remains available when the portfolio API is unavailable; contact records are saved before SMTP delivery.\nPrivacy — Uploaded media is immediately public, but inbox contents and administrative operations remain protected.",
-      "limitations": "Analytics are approximate page views, not unique people. SMTP notifications depend on server-side configuration. Public media should contain only material intended for publication. Static preview visuals are conceptual unless an actual project screenshot is uploaded."
+      "limitations": "Analytics are approximate page views, not unique people. SMTP notifications depend on server-side configuration. Public media should contain only material intended for publication. Static preview visuals are conceptual unless an actual project screenshot is uploaded.",
+      "demoVideo": "",
+      "gallery": "",
+      "status": "",
+      "featured": ""
     },
     {
       "name": "QuizSphere",
@@ -85,7 +102,11 @@
       "systemFlow": "Web client | React, Vite, Axios\nJava API | Spring Boot, Spring Security\nData access | Spring Data JPA\nDatabase | MySQL / TiDB Cloud",
       "dataModel": "Users — Account identity, profile, role, enabled state and hashed recovery data.\nCategories and quizzes — Published quiz content organized by category and difficulty.\nQuestions and options — Structured question data and answer choices.\nAttempts and results — Historical submissions, scores, percentages and reviews.\nRecovery challenges — Short-lived, single-use hashed challenge/reset tokens and attempt limits.",
       "engineering": "Layered Java backend — Spring Boot separates HTTP handling, validation, security and persistence.\nRelational persistence — JPA links structured quiz, question and user data to MySQL-compatible tables.\nRecovery security — BCrypt hashes security answers and recovery codes; challenges/reset grants are expiring, attempt-limited and single-use.\nRole-based access — User quiz workflows and privileged admin content management are separated.\nDeployment — Frontend and backend build separately; database credentials stay server-side.",
-      "limitations": "This is an educational quiz platform, not a proctored exam or a verified assessment service. Google Sign-In requires configured credentials. Published quiz quality, recovery-code safekeeping and production security review remain important."
+      "limitations": "This is an educational quiz platform, not a proctored exam or a verified assessment service. Google Sign-In requires configured credentials. Published quiz quality, recovery-code safekeeping and production security review remain important.",
+      "demoVideo": "",
+      "gallery": "",
+      "status": "",
+      "featured": ""
     },
     {
       "name": "BlogVerse",
@@ -104,7 +125,11 @@
       "systemFlow": "React UI | Vite, Lucide\nREST API | Node.js, Express\nORM | Prisma\nDatabase | MySQL",
       "dataModel": "Users and profiles — Creator identity, account status and deletion/recovery state.\nPosts and drafts — Author-owned content with publication and moderation state.\nComments, likes and bookmarks — Relationships connecting readers to content.\nCommunities and replies — Shared discussions and community participation.\nSupport tickets — Unique reference, submitted message, administrator reply and ticket history.",
       "engineering": "Content lifecycle — Separate draft and published states let creators refine articles before release.\nRelational design — Prisma schema and migrations organize ownership and interactions across MySQL tables.\nAccount control — JWT/bcrypt authentication and admin moderation manage access and content availability.\nSupport workflow — Ticket messages and replies are persisted; configured Brevo delivery is an additional channel, not the database.\nInterface consistency — A centralized semantic-token stylesheet minimizes conflicting light/dark theme overrides.",
-      "limitations": "Creator/community learning project; production moderation, abuse prevention and privacy review would require continued work. Email delivery depends on configured Brevo credentials. The documented hosting and media-storage recommendations do not by themselves establish an independently verified production configuration."
+      "limitations": "Creator/community learning project; production moderation, abuse prevention and privacy review would require continued work. Email delivery depends on configured Brevo credentials. The documented hosting and media-storage recommendations do not by themselves establish an independently verified production configuration.",
+      "demoVideo": "",
+      "gallery": "",
+      "status": "",
+      "featured": ""
     }
   ],
   "skills": [
@@ -145,12 +170,45 @@
     {
       "title": "Full Stack Internship Completion",
       "organization": "Genz Educatewing",
-      "url": ""
+      "url": "",
+      "verify": "",
+      "category": "Training & internship",
+      "period": "",
+      "description": ""
     },
     {
       "title": "Full Stack Training Completion",
       "organization": "Genz Educatewing",
+      "url": "",
+      "verify": "",
+      "category": "Training & internship",
+      "period": "1 June – 31 August 2026",
+      "description": "Full-stack training covering React, Spring Boot and MySQL."
+    }
+  ],
+  "notes": [
+    {
+      "title": "Access tokens and refresh tokens",
+      "category": "Backend · Authentication",
+      "summary": "Why short-lived access tokens and revocable refresh sessions work together.",
+      "body": "Access tokens authorize requests to protected APIs. They should expire quickly so a leaked token has a limited lifetime. Refresh tokens renew access tokens and can be rotated and revoked on the server. Store refresh tokens securely and validate session state on sensitive requests. Logout should revoke the session rather than simply remove a token from the interface.",
+      "url": ""
+    },
+    {
+      "title": "Designing a REST API",
+      "category": "Backend · Node.js",
+      "summary": "A practical checklist for separating routes, validation, business logic and data access.",
+      "body": "Start with the resource and its expected operations. Define consistent endpoints, validate input on the server, authenticate protected operations, and use meaningful HTTP status codes. Keep database operations separate from the route handlers where appropriate. Handle failures consistently and test both valid and invalid requests.",
+      "url": ""
+    },
+    {
+      "title": "Choosing a database model",
+      "category": "Databases",
+      "summary": "How relationships and query patterns influence MongoDB and MySQL designs.",
+      "body": "Start with the queries that the application needs. Relational databases represent structured relationships through tables and keys. Document databases can group related data when the application usually reads it together. Consider consistency, indexes, validation and update patterns before choosing what to embed or reference.",
       "url": ""
     }
-  ]
+  ],
+  "testimonials": [],
+  "achievements": []
 }

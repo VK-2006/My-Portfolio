@@ -15,3 +15,6 @@ test('rejects arbitrary local links',()=>assert.throws(()=>validatePortfolio({..
 test('checks media magic bytes',()=>assert.throws(()=>validateMedia(Buffer.from('<script>bad</script>'),'image/png')));
 test('accepts PDF signature',()=>assert.equal(validateMedia(Buffer.from('%PDF-1.4'),'application/pdf').length,8));
 test('rejects oversized uploads',()=>assert.throws(()=>validateMedia(Buffer.alloc(2*1024*1024+1),'application/pdf')));
+
+test('rejects unsafe project gallery links',()=>assert.throws(()=>validatePortfolio({...data,projects:[{...data.projects[0],gallery:'javascript:alert(1)'}]})));
+test('rejects overly long contact subject',()=>assert.throws(()=>validateMessage({name:'Test',email:'test@example.com',subject:'x'.repeat(161),message:'A valid message here'})));
